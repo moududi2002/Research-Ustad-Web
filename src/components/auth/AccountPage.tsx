@@ -1,63 +1,48 @@
+import Thumb from "@/components/admin/Thumb";
+import { actionClass, LoadError, PageTitle, Panel } from "@/components/admin/ui";
 import { ChangePasswordForm } from "@/components/auth/AuthForms";
-import { buttonClass, FactList, PageHeader, Wrap } from "@/components/ui/primitives";
-import { logout } from "@/lib/actions";
-import { API_URL } from "@/lib/config";
-import { memberPath } from "@/lib/data";
-import { clean } from "@/lib/format";
-import { readToken, TOKEN_COOKIE } from "@/lib/session";
-import { cookies } from "next/headers";
-import Link from "next/link";
-import { redirect } from "next/navigation";
+import { FactList } from "@/components/ui/primitives";
+import { session } from "@/lib/admin/api";
+import { getMe } from "@/lib/admin/data";
+import { ExternalLink } from "lucide-react";
 
 const roleName = { user: "Member", admin: "Admin", superAdmin: "Super admin" };
 
-/** Account area for every role: who is signed in, the public profile, and the password. */
+/** Account of whoever is signed in: their details, the public profile, and the password. */
 export default async function AccountPage() {
-  const token = (await cookies()).get(TOKEN_COOKIE)?.value;
-  const session = readToken(token);
-  if (!session) redirect("/login");
-
-  const profile = await fetch(`${API_URL}/users/me`, {
-    headers: { Authorization: `Bearer ${token}` },
-    cache: "no-store",
-    signal: AbortSignal.timeout(15_000),
-  })
-    .then(async (response) => (response.ok ? (await response.json())?.data : null))
-    .catch(() => null);
-
+  const { id, email, role } = await session();
+  const me = await getMe();
   return (
     <>
-      <PageHeader film="people" crumbs={[{ name: "Account" }]} title={clean(profile?.fullName) || "Your account"} />
-      <Wrap className="grid gap-x-16 gap-y-14 py-14 lg:grid-cols-12 lg:py-20">
-        <div className="lg:col-span-6">
-          <h2 className="ru-h3 mb-5 text-ru-navy">Signed in as</h2>
-          <FactList
-            items={[
-              { label: "Email", value: session.email },
-              { label: "Access", value: roleName[session.role] },
-              { label: "Role", value: clean(profile?.designation) },
-              { label: "Institution", value: clean(profile?.current?.institution) },
-            ]}
-          />
-          {!profile && (
-            <p className="mt-5 text-ru-muted">Your profile details could not be loaded. Reload the page to try again.</p>
-          )}
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link href={await memberPath(session.id)} className={buttonClass("outline")}>
-              View public profile
-            </Link>
-            <form action={logout}>
-              <button type="submit" className={buttonClass("outline", "w-full cursor-pointer")}>
-                Log out
-              </button>
-            </form>
+      <PageTitle title="Your account" />
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <Panel title="Signed in as">
+          <div className="flex items-start gap-5">
+            <Thumb src={me?.photo} name={me?.name || email} className="h-25 w-20" />
+            <FactList
+              className="min-w-0 flex-1 [&_dt]:text-[0.9375rem]"
+              items={[
+                { label: "Name", value: me?.name },
+                { label: "Email", value: email },
+                { label: "Access", value: roleName[role] },
+                { label: "Designation", value: me?.designation },
+                { label: "Institution", value: me?.institution },
+              ]}
+            />
           </div>
-        </div>
-        <div className="lg:col-span-5 lg:col-start-8">
-          <h2 className="ru-h3 mb-5 text-ru-navy">Change password</h2>
-          <ChangePasswordForm email={session.email} />
-        </div>
-      </Wrap>
+          {!me && <div className="mt-5"><LoadError message="Your profile details did not arrive. Reload the page to try again." /></div>}
+          {role !== "superAdmin" && (
+            <a href={`/team-members/${id}`} target="_blank" className={actionClass("line", "mt-6")}>
+              <ExternalLink aria-hidden className="size-4.5" />
+              View public profile
+              <span className="sr-only">(opens in a new tab)</span>
+            </a>
+          )}
+        </Panel>
+        <Panel title="Change password" text="You are signed out everywhere afterwards, and log in with the new password.">
+          <ChangePasswordForm email={email} />
+        </Panel>
+      </div>
     </>
   );
 }

@@ -16,18 +16,23 @@ export const officersOf = (members: Member[]) =>
     .filter((member) => executive.test(member.title))
     .sort((a, b) => Number(/founder|ceo/i.test(b.title)) - Number(/founder|ceo/i.test(a.title)));
 
+const place = (member: Placed) => member.order ?? Number.MAX_SAFE_INTEGER;
+const rank = ({ title }: Placed) => (/founder|ceo/i.test(title) ? 0 : executive.test(title) ? 1 : 2);
+
 export const roleOf = (member: Member) => (executive.test(member.title) ? member.title : member.designation);
 
+type Placed = Pick<Member, "designation" | "title" | "order">;
+
 /** Members grouped in the order above; roles added later in the dashboard follow at the end. */
-export function groupByRole(members: Member[]) {
+export function groupByRole<T extends Placed>(members: T[]) {
   const extra = [...new Set(members.map((member) => member.designation))].filter(
     (name) => !roles.some((role) => role.key === name)
   );
-  const officers = officersOf(members);
   return [...roles, ...extra.map((name) => ({ key: name, many: name }))]
     .map((role) => {
+      // The order set in the dashboard; until there is one, officers come first
       const group = members.filter((member) => member.designation === role.key);
-      return { ...role, members: [...officers.filter((m) => group.includes(m)), ...group.filter((m) => !officers.includes(m))] };
+      return { ...role, members: group.sort((a, b) => place(a) - place(b) || rank(a) - rank(b)) };
     })
     .filter((role) => role.members.length > 0);
 }

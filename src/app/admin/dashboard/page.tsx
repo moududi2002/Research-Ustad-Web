@@ -1,8 +1,8 @@
-import AccountPage from "@/components/auth/AccountPage";
+import Overview from "@/components/admin/overview/Overview";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Account", robots: { index: false } };
+export const metadata: Metadata = { title: "Overview" };
 
 export default function Page() {
-  return <AccountPage />;
+  return <Overview />;
 }

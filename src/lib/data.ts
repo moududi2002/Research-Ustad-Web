@@ -204,6 +204,7 @@ const toMember = (member: any): Omit<Member, "slug"> => ({
   interests: [...new Set([...strings(member.expertise), ...strings(member.research)])],
   citations: Number(member.citations) || 0,
   paperCount: array(member.publications).length,
+  order: typeof member.order === "number" ? member.order : undefined,
 });
 
 export const getMembers = cache(async (): Promise<Member[]> =>

@@ -1,4 +1,5 @@
 import NavProgress from "@/components/layout/NavProgress";
+import SiteFrame from "@/components/layout/SiteFrame";
 import SiteFooter from "@/components/layout/SiteFooter";
 import SiteHeader from "@/components/layout/SiteHeader";
 import WhatsAppButton from "@/components/layout/WhatsAppButton";
@@ -40,12 +41,17 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           Skip to content
         </a>
         <NavProgress />
-        <SiteHeader />
-        <main id="content" className="min-h-[60vh]">
+        <SiteFrame
+          header={<SiteHeader />}
+          footer={
+            <>
+              <SiteFooter />
+              <WhatsAppButton />
+            </>
+          }
+        >
           {children}
-        </main>
-        <SiteFooter />
-        <WhatsAppButton />
+        </SiteFrame>
       </body>
     </html>
   );

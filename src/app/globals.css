@@ -388,6 +388,12 @@
   .ru-drawer[open] {
     animation: ru-drawer 0.38s cubic-bezier(0.22, 0.8, 0.24, 1);
   }
+  .ru-toast {
+    animation: ru-toast 0.32s cubic-bezier(0.22, 0.8, 0.24, 1);
+  }
+  .ru-waiting > * {
+    animation: ru-waiting 1.4s ease-in-out infinite alternate;
+  }
   .ru-pop {
     animation: ru-pop 0.24s cubic-bezier(0.22, 0.8, 0.24, 1);
   }
@@ -447,6 +453,12 @@
 }
 @keyframes ru-pop {
   from { opacity: 0; transform: translateY(-6px); }
+}
+@keyframes ru-toast {
+  from { opacity: 0; transform: translateY(14px); }
+}
+@keyframes ru-waiting {
+  to { opacity: 0.55; }
 }
 @keyframes ru-countdown {
   to { transform: scaleX(0); }

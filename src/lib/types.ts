@@ -47,6 +47,8 @@ export interface Member {
   interests: string[];
   citations: number;
   paperCount: number;
+  /** Place on the team page, once it has been arranged in the dashboard. */
+  order?: number;
 }
 
 export interface MemberDetail extends Member {
