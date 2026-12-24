@@ -1,5 +1,7 @@
 import CourseList from "@/components/courses/CourseList";
-import { MoreLink, PageHeader, Wrap } from "@/components/ui/primitives";
+import Programmes from "@/components/courses/Programmes";
+import FilmBand from "@/components/ui/FilmBand";
+import { ButtonLink, PageHeader, Wrap } from "@/components/ui/primitives";
 import { isOpen } from "@/lib/courses";
 import { getCourses } from "@/lib/data";
 import type { Metadata } from "next";
@@ -23,9 +25,20 @@ export default async function CoursesPage() {
       />
       <Wrap className="py-14 lg:py-20">
         <CourseList courses={courses} />
-        <MoreLink href="/services" className="mt-10 text-ru-navy">
-          Looking for one-to-one help? See our services
-        </MoreLink>
+        <h2 className="ru-h2 mt-20 text-ru-navy lg:mt-28">In preparation</h2>
+        <div className="mt-9">
+          <Programmes />
+        </div>
+        <div className="mt-20 lg:mt-28">
+          <FilmBand film="compass" title="Looking for one-to-one help?">
+            <p className="ru-lead mt-5 max-w-[32rem]">
+              Our mentors also work with students one at a time, on a thesis, a paper, a project or a first research question.
+            </p>
+            <ButtonLink href="/services" className="mt-8 self-start">
+              See our services
+            </ButtonLink>
+          </FilmBand>
+        </div>
       </Wrap>
     </>
   );

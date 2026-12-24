@@ -1,8 +1,9 @@
 /* The ids are fixed by the backend: the inquiry form sends them as they are.
-   Titles and descriptions can be edited freely. */
+   Titles and descriptions can be edited freely; `film` names a film in /public/film. */
 export const services = [
   {
     id: "one-to-one-mentorship",
+    film: "compass",
     title: "One-to-One Research Mentorship",
     description:
       "Personal research guidance based on your goals, challenges and current progress. Our mentors help you move forward step by step.",
@@ -10,6 +11,7 @@ export const services = [
   },
   {
     id: "research-group-support",
+    film: "field-social",
     title: "Research Group Support",
     description:
       "Support with team planning, task sharing, group discussions and research coordination to improve your team's overall work.",
@@ -17,6 +19,7 @@ export const services = [
   },
   {
     id: "lab-report-writing",
+    film: "flask",
     title: "Lab Report Writing Support",
     description:
       "Learn how to structure lab reports, analyze results, create graphs, explain findings and follow proper academic writing standards.",
@@ -24,6 +27,7 @@ export const services = [
   },
   {
     id: "academic-project-support",
+    film: "gears",
     title: "Academic Project Support",
     description:
       "Guidance on choosing project topics, planning, implementation, testing and preparing clear project documentation.",
@@ -31,6 +35,7 @@ export const services = [
   },
   {
     id: "thesis-writing",
+    film: "pen",
     title: "Thesis Writing & Research Guidance",
     description:
       "Step-by-step guidance on topic selection, literature review, research methods, data analysis and thesis writing.",
@@ -38,6 +43,7 @@ export const services = [
   },
   {
     id: "thesis-defence",
+    film: "speech",
     title: "Thesis Defence Preparation",
     description:
       "Prepare for your thesis defence with presentation support, clear explanations of your research and practice for possible questions.",
@@ -45,6 +51,7 @@ export const services = [
   },
   {
     id: "paper-writing",
+    film: "stacks",
     title: "Academic & Research Paper Writing",
     description:
       "Guidance on research paper structure, academic writing, references, editing, revisions and choosing the right journal.",
@@ -52,6 +59,7 @@ export const services = [
   },
   {
     id: "journal-publication",
+    film: "plane",
     title: "Journal Publication Support",
     description:
       "Guidance on journal selection, paper submission and the peer-review process. We also help identify journals that may offer zero publication fees for eligible papers.",
@@ -59,6 +67,7 @@ export const services = [
   },
   {
     id: "premium-paper-access",
+    film: "key",
     title: "Premium Research Paper Access",
     description:
       "Help finding free and legal versions of paid research papers through open-access sources, preprints and author-shared copies.",

@@ -52,8 +52,8 @@ export default async function EventPage({ params }: Props) {
       />
       <Wrap className="grid gap-x-16 gap-y-14 py-14 lg:grid-cols-12 lg:py-20">
         <aside className="lg:order-2 lg:col-span-5 xl:col-span-4 xl:col-start-9">
-          <div className="lg:sticky lg:top-28">
-            <Poster src={event.image} alt={`Poster for ${event.title}`} sizes="(max-width: 1024px) 92vw, 440px" className="aspect-[3/2]" />
+          <div className="border-t-[3px] border-ru-gold bg-ru-mist p-5 sm:p-7 lg:sticky lg:top-28">
+            <Poster src={event.image} alt={`Poster for ${event.title}`} sizes="(max-width: 1024px) 92vw, 440px" className="-mx-5 -mt-5 aspect-[3/2] bg-[#dbe6f3] sm:-mx-7 sm:-mt-7" />
             {status === "upcoming" && event.registrationLink && (
               <a href={event.registrationLink} target="_blank" rel="noopener noreferrer" className={buttonClass("navy", "mt-6 w-full")}>
                 Register
@@ -88,15 +88,15 @@ export default async function EventPage({ params }: Props) {
           {event.agenda && (
             <section>
               <h2 className="ru-h2 text-ru-navy">Agenda</h2>
-              <div className="ru-prose mt-6 max-w-[46rem]" dangerouslySetInnerHTML={{ __html: event.agenda }} />
+              <div className="ru-prose mt-7 border-l-[3px] border-ru-line pl-6 sm:pl-9" dangerouslySetInnerHTML={{ __html: event.agenda }} />
             </section>
           )}
           {event.speakers.length > 0 && (
             <section>
               <h2 className="ru-h2 text-ru-navy">Speakers</h2>
-              <ul className="mt-6 border-t-2 border-ru-navy">
+              <ul className="mt-7 space-y-4">
                 {event.speakers.map((person) => (
-                  <li key={person.name} className="flex gap-6 border-b border-ru-line py-6">
+                  <li key={person.name} className="flex gap-6 bg-ru-mist p-5 sm:p-6">
                     <Portrait src={person.photo} name={person.name} sizes="112px" className="w-24 shrink-0 self-start sm:w-28" />
                     <div>
                       <p className="ru-h3 text-ru-navy">{person.name}</p>

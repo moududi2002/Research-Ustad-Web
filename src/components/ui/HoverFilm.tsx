@@ -2,16 +2,16 @@
 
 import { cn } from "@/lib/cn";
 import { useEffect, useRef, useState } from "react";
-import type { Film } from "./HeroFilm";
+import { isCentred, type Film } from "@/lib/film";
 
-/** A still that plays as a film while the link or button around it is pointed at or focused. */
+/** A still that plays as a film while the link, button or [data-film-host] around it is pointed at or focused. */
 export default function HoverFilm({ film, className }: { film: Film; className?: string }) {
   const image = useRef<HTMLImageElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [live, setLive] = useState(false);
 
   useEffect(() => {
-    const host = image.current?.closest("a, button");
+    const host = image.current?.closest("a, button, [data-film-host]");
     if (!host || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const start = () => {
       setLive(true);
@@ -31,7 +31,7 @@ export default function HoverFilm({ film, className }: { film: Film; className?:
     };
   }, []);
 
-  const fit = cn("absolute inset-0 size-full object-cover", !film.startsWith("field-") && "object-right", className);
+  const fit = cn("absolute inset-0 size-full object-cover", !isCentred(film) && "object-right", className);
   return (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element */}

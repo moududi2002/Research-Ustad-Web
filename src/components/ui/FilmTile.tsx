@@ -2,7 +2,7 @@ import { cn } from "@/lib/cn";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import type { Film } from "./HeroFilm";
+import type { Film } from "@/lib/film";
 import HoverFilm from "./HoverFilm";
 
 /** A linked picture that comes to life when it is pointed at or focused. `figure` puts a large number on it. */

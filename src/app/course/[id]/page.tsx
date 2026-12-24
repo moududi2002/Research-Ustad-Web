@@ -1,8 +1,10 @@
+import { CourseCard } from "@/components/courses/CoursePanels";
+import CheckList from "@/components/ui/CheckList";
 import Portrait from "@/components/ui/Portrait";
 import Poster from "@/components/ui/Poster";
-import { buttonClass, FactList, PageHeader, Wrap } from "@/components/ui/primitives";
+import { buttonClass, FactList, Heading, PageHeader, Wrap } from "@/components/ui/primitives";
 import { courseFacts, isOpen } from "@/lib/courses";
-import { getCourse } from "@/lib/data";
+import { getCourse, getCourses } from "@/lib/data";
 import { plural } from "@/lib/format";
 import { ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
@@ -28,6 +30,10 @@ export default async function CoursePage({ params }: Props) {
   if (!course) notFound();
 
   const open = isOpen(course);
+  const others = (await getCourses())
+    .filter((other) => other.id !== course.id)
+    .sort((a, b) => Number(isOpen(b)) - Number(isOpen(a)))
+    .slice(0, 2);
   const seatsLeft = course.capacity - course.enrolled;
   const [intro, ...more] = course.description.split(/\n+/).filter(Boolean);
 
@@ -44,9 +50,9 @@ export default async function CoursePage({ params }: Props) {
 
       <Wrap className="grid gap-x-16 gap-y-14 py-14 lg:grid-cols-12 lg:py-20">
         <aside className="lg:order-2 lg:col-span-5 xl:col-span-4 xl:col-start-9">
-          <div className="lg:sticky lg:top-28">
-            <Poster src={course.image} alt={`Poster for ${course.title}`} sizes="(max-width: 1024px) 92vw, 440px" className="aspect-[3/2]" />
-            <p className="mt-6 font-ru-display text-[2rem] leading-none tracking-[-0.03em] text-ru-navy">{course.fee}</p>
+          <div className="border-t-[3px] border-ru-gold bg-ru-mist p-5 sm:p-7 lg:sticky lg:top-28">
+            <Poster src={course.image} alt={`Poster for ${course.title}`} sizes="(max-width: 1024px) 92vw, 440px" className="-mx-5 -mt-5 aspect-[3/2] bg-[#dbe6f3] sm:-mx-7 sm:-mt-7" />
+            <p className="mt-7 font-ru-display text-[2rem] leading-none tracking-[-0.03em] text-ru-navy">{course.fee}</p>
             {open && course.enrollLink ? (
               <a href={course.enrollLink} target="_blank" rel="noopener noreferrer" className={buttonClass("navy", "group mt-5 w-full")}>
                 Enrol now
@@ -90,31 +96,19 @@ export default async function CoursePage({ params }: Props) {
           {course.outcomes.length > 0 && (
             <section>
               <h2 className="ru-h2 text-ru-navy">What you will learn</h2>
-              <ul className="mt-6 border-t-2 border-ru-navy">
-                {course.outcomes.map((item) => (
-                  <li key={item} className="border-b border-ru-line py-4">
-                    {item}
-                  </li>
-                ))}
-              </ul>
+              <CheckList items={course.outcomes} className="mt-7 sm:grid-cols-2" />
             </section>
           )}
           {course.curriculum && (
             <section>
               <h2 className="ru-h2 text-ru-navy">Curriculum</h2>
-              <div className="ru-prose mt-6 max-w-[46rem]" dangerouslySetInnerHTML={{ __html: course.curriculum }} />
+              <div className="ru-prose mt-7 border-l-[3px] border-ru-line pl-6 sm:pl-9" dangerouslySetInnerHTML={{ __html: course.curriculum }} />
             </section>
           )}
           {course.requirements.length > 0 && (
             <section>
               <h2 className="ru-h2 text-ru-navy">Before you join</h2>
-              <ul className="mt-6 border-t-2 border-ru-navy">
-                {course.requirements.map((item) => (
-                  <li key={item} className="border-b border-ru-line py-4">
-                    {item}
-                  </li>
-                ))}
-              </ul>
+              <CheckList items={course.requirements} className="mt-7 sm:grid-cols-2" />
             </section>
           )}
           {course.instructors.length > 0 && (
@@ -140,6 +134,21 @@ export default async function CoursePage({ params }: Props) {
           )}
         </div>
       </Wrap>
+
+      {others.length > 0 && (
+        <section className="bg-ru-mist py-16 lg:py-24">
+          <Wrap>
+            <Heading link={{ name: "All courses and workshops", href: "/course" }}>Other courses and workshops</Heading>
+            <ul className="mt-9 grid gap-5 md:grid-cols-2">
+              {others.map((other) => (
+                <li key={other.id} className="[&>article]:bg-white">
+                  <CourseCard course={other} />
+                </li>
+              ))}
+            </ul>
+          </Wrap>
+        </section>
+      )}
     </article>
   );
 }

@@ -1,10 +1,10 @@
 import CitePaper from "@/components/papers/CitePaper";
-import HoverFilm from "@/components/ui/HoverFilm";
+import PaperCards from "@/components/papers/PaperCards";
 import { buttonClass, FactList, PageHeader, Wrap } from "@/components/ui/primitives";
 import { apa, bibtex } from "@/lib/citation";
 import { SITE_URL } from "@/lib/config";
 import { getAllPapers, getPaper } from "@/lib/data";
-import { filmOf, filmsOf } from "@/lib/fieldFilm";
+import { filmOf } from "@/lib/fieldFilm";
 import { paperTypeName } from "@/lib/format";
 import { researchAreas } from "@/lib/researchAreas";
 import { ArrowUpRight } from "lucide-react";
@@ -49,7 +49,6 @@ export default async function PaperPage({ params }: Props) {
     .sort((a, b) => b.shared - a.shared || b.other.year - a.other.year)
     .slice(0, 4)
     .map(({ other }) => other);
-  const relatedFilms = filmsOf(related, "stacks");
   const fields = researchAreas.filter((area) => paper.fields.includes(area.key));
 
   const structured = {
@@ -184,25 +183,7 @@ export default async function PaperPage({ params }: Props) {
         <section className="border-t border-ru-line bg-ru-mist py-14 lg:py-20">
           <Wrap>
             <h2 className="ru-h2 text-ru-navy">Related papers</h2>
-            <ul className="mt-9 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              {related.map((other) => (
-                <li key={other.id}>
-                  <Link href={`/paper/${other.id}`} className="group flex h-full flex-col bg-white">
-                    <span className="relative block aspect-[16/8] overflow-hidden bg-ru-navy">
-                      <HoverFilm film={relatedFilms[other.id]} />
-                    </span>
-                    <span className="flex grow flex-col p-6">
-                      <span className="font-semibold leading-snug text-ru-navy">
-                        <span className="ru-hoverline">{other.title}</span>
-                      </span>
-                      <span className="mt-auto block pt-4 text-[0.875rem] text-ru-muted">
-                        {[other.venue, other.year].filter(Boolean).join(", ")}
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <PaperCards papers={related} className="mt-9" />
           </Wrap>
         </section>
       )}

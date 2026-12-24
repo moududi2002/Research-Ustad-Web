@@ -14,10 +14,10 @@ export default function Page() {
       title="Trending Skills"
       lead="Specialized training in the technologies and skills that are most in demand."
       topics={[
-        { name: "Cybersecurity", text: "Security protocols and good practice." },
-        { name: "AI & machine learning", text: "Current techniques and how to apply them." },
-        { name: "Data science", text: "Data analysis and visualization." },
-        { name: "LLMs", text: "Large language models and AI assistants." },
+        { film: "field-security", name: "Cybersecurity", text: "Security protocols and good practice." },
+        { film: "field-ai", name: "AI & machine learning", text: "Current techniques and how to apply them." },
+        { film: "field-data", name: "Data science", text: "Data analysis and visualization." },
+        { film: "speech", name: "LLMs", text: "Large language models and AI assistants." },
       ]}
     />
   );

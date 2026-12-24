@@ -1,4 +1,4 @@
-import type { Film } from "@/components/ui/HeroFilm";
+import type { Film } from "@/lib/film";
 import { researchAreas } from "./researchAreas";
 import type { Paper } from "./types";
 

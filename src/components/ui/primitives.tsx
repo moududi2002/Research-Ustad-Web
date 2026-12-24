@@ -2,7 +2,8 @@ import { cn } from "@/lib/cn";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
-import HeroFilm, { type Film } from "./HeroFilm";
+import HeroFilm from "./HeroFilm";
+import { isCentred, type Film } from "@/lib/film";
 
 /** Page gutter and maximum measure. */
 export function Wrap({
@@ -222,7 +223,7 @@ export function PageHeader({
         film={film}
         className={cn(
           "inset-x-0 bottom-0 h-60 object-cover sm:h-80 lg:inset-y-0 lg:left-auto lg:h-full",
-          film.startsWith("field-")
+          isCentred(film)
             ? "ru-film-float lg:right-[max(1rem,calc((100vw-1440px)/2))] lg:w-[43%] lg:max-w-[42rem]"
             : "ru-film object-right lg:right-[max(0px,calc((100vw-1560px)/2))] lg:w-[75rem] lg:max-w-[88%]"
         )}

@@ -14,10 +14,10 @@ export default function Page() {
       title="Language"
       lead="Language training for academic and professional opportunities around the world."
       topics={[
-        { name: "IELTS preparation", text: "Preparation for every part of the IELTS exam." },
-        { name: "PTE training", text: "Pearson Test of English preparation." },
-        { name: "Academic writing", text: "Writing for university and research." },
-        { name: "Communication skills", text: "Speaking and presenting with confidence." },
+        { film: "book", name: "IELTS preparation", text: "Preparation for every part of the IELTS exam." },
+        { film: "speech", name: "PTE training", text: "Pearson Test of English preparation." },
+        { film: "pen", name: "Academic writing", text: "Writing for university and research." },
+        { film: "field-social", name: "Communication skills", text: "Speaking and presenting with confidence." },
       ]}
     />
   );

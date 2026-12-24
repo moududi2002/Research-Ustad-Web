@@ -1,31 +1,11 @@
-import FilmTile from "@/components/ui/FilmTile";
-import { ButtonLink, Heading, Wrap } from "@/components/ui/primitives";
+import { LeadCourse } from "@/components/courses/CoursePanels";
+import Programmes from "@/components/courses/Programmes";
+import { Heading, Wrap } from "@/components/ui/primitives";
 import Poster from "@/components/ui/Poster";
 import Reveal from "@/components/ui/Reveal";
 import { courseFacts, isOpen } from "@/lib/courses";
 import type { Course } from "@/lib/types";
 import Link from "next/link";
-
-const programmes = [
-  {
-    film: "bulb",
-    title: "Trending skills",
-    href: "/trending",
-    text: "Cybersecurity, AI & machine learning, data science, and LLMs.",
-  },
-  {
-    film: "globe",
-    title: "Higher study",
-    href: "/higher-study",
-    text: "Abroad opportunities, scholarships, university guidance, and application support.",
-  },
-  {
-    film: "speech",
-    title: "Language",
-    href: "/language",
-    text: "IELTS and PTE preparation, academic writing, and communication skills.",
-  },
-] as const;
 
 export default function Academy({ courses }: { courses: Course[] }) {
   // Courses that can still be joined come first.
@@ -39,36 +19,7 @@ export default function Academy({ courses }: { courses: Course[] }) {
 
         {lead && (
           <Reveal className="mt-10 lg:mt-14">
-            <article className="group grid border-t-[3px] border-ru-gold bg-ru-mist lg:grid-cols-12">
-              <Link href={`/course/${lead.id}`} className="block lg:col-span-7" tabIndex={-1} aria-hidden>
-                <Poster
-                  src={lead.image}
-                  alt=""
-                  sizes="(max-width: 1024px) 92vw, 760px"
-                  className="aspect-[3/2] bg-[#dbe6f3] lg:aspect-auto lg:h-full lg:min-h-[30rem] [&_img]:p-4 sm:[&_img]:p-8"
-                />
-              </Link>
-              <div className="p-7 sm:p-10 lg:col-span-5 lg:self-center lg:p-12">
-                {isOpen(lead) && <p className="mb-3 font-semibold text-ru-gold-ink">Enrolment open</p>}
-                <h3 className="font-ru-display text-[clamp(1.5rem,1.2rem+1.2vw,2.1rem)] leading-tight tracking-[-0.02em] text-ru-navy">
-                  <Link href={`/course/${lead.id}`} className="ru-hoverline">
-                    {lead.title}
-                  </Link>
-                </h3>
-                <p className="mt-4 text-ru-muted line-clamp-4">{lead.description}</p>
-                <dl className="mt-7 grid grid-cols-2 gap-x-8 gap-y-4 border-t border-ru-line pt-5">
-                  {courseFacts(lead).map((fact) => (
-                    <div key={fact.label}>
-                      <dt className="text-[0.875rem] text-ru-muted">{fact.label}</dt>
-                      <dd className="font-semibold text-ru-navy">{fact.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <ButtonLink href={`/course/${lead.id}`} className="mt-8">
-                  See course details
-                </ButtonLink>
-              </div>
-            </article>
+            <LeadCourse course={lead} />
           </Reveal>
         )}
 
@@ -106,13 +57,9 @@ export default function Academy({ courses }: { courses: Course[] }) {
         )}
 
         <h3 className="ru-title mt-20 text-ru-navy lg:mt-24">In preparation</h3>
-        <ul className="mt-7 grid gap-4 md:grid-cols-3">
-          {programmes.map((programme) => (
-            <li key={programme.href}>
-              <FilmTile {...programme} note="Coming soon" />
-            </li>
-          ))}
-        </ul>
+        <div className="mt-7">
+          <Programmes />
+        </div>
       </Wrap>
     </section>
   );

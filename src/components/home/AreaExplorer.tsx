@@ -1,6 +1,7 @@
 "use client";
 
-import HeroFilm, { type Film } from "@/components/ui/HeroFilm";
+import HeroFilm from "@/components/ui/HeroFilm";
+import type { Film } from "@/lib/film";
 import { MoreLink } from "@/components/ui/primitives";
 import { cn } from "@/lib/cn";
 import Link from "next/link";

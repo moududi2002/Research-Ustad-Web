@@ -1,4 +1,5 @@
 import Numbers from "@/components/about/Numbers";
+import CheckList from "@/components/ui/CheckList";
 import HeroFilm from "@/components/ui/HeroFilm";
 import { PageHeader, Wrap } from "@/components/ui/primitives";
 import {
@@ -11,7 +12,6 @@ import {
 } from "@/lib/data";
 import { officersOf } from "@/lib/people";
 import type { Member } from "@/lib/types";
-import { Check } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -172,16 +172,7 @@ export default async function AboutPage() {
               mentorship, practical academic support and opportunities for meaningful collaboration.
             </p>
           </div>
-          <ul className="grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:col-span-7 lg:pt-2">
-            {missionPoints.map((point) => (
-              <li key={point} className="flex gap-4">
-                <span aria-hidden className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-ru-gold text-ru-navy-deep">
-                  <Check className="size-4" strokeWidth={2.5} />
-                </span>
-                {point}
-              </li>
-            ))}
-          </ul>
+          <CheckList items={missionPoints} className="gap-y-6 sm:grid-cols-2 lg:col-span-7 lg:self-start lg:pt-2" />
         </div>
 
         <div className="mt-16 grid lg:mt-24 lg:grid-cols-12">

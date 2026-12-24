@@ -1,6 +1,9 @@
+import { CourseCard, LeadCourse } from "@/components/courses/CoursePanels";
 import EventList from "@/components/events/EventList";
-import { MoreLink, PageHeader, Wrap } from "@/components/ui/primitives";
-import { getEvents } from "@/lib/data";
+import FilmBand from "@/components/ui/FilmBand";
+import { ButtonLink, Heading, PageHeader, Wrap } from "@/components/ui/primitives";
+import { isOpen } from "@/lib/courses";
+import { getCourses, getEvents } from "@/lib/data";
 import type { Metadata } from "next";
 
 export const revalidate = 60;
@@ -11,7 +14,8 @@ export const metadata: Metadata = {
 };
 
 export default async function EventsPage() {
-  const events = await getEvents();
+  const [events, courses] = await Promise.all([getEvents(), getCourses()]);
+  const open = courses.filter(isOpen);
   return (
     <>
       <PageHeader
@@ -20,11 +24,48 @@ export default async function EventsPage() {
         title="Events"
         lead="Workshops, seminars and conferences where our members meet, teach and present."
       />
-      <Wrap className="py-14 lg:py-20">
-        <EventList events={events} now={Date.now()} />
-        <MoreLink href="/international-conferences" className="mt-10 text-ru-navy">
-          Conferences our members have presented at
-        </MoreLink>
+      <Wrap className="space-y-20 py-14 lg:space-y-28 lg:py-20">
+        {events.length > 0 ? (
+          <div>
+            <EventList events={events} now={Date.now()} />
+          </div>
+        ) : (
+          <div className="border-l-[3px] border-ru-gold bg-ru-mist p-7 sm:p-10">
+            <h2 className="ru-title text-ru-navy">No events are scheduled right now.</h2>
+            <p className="mt-3 max-w-[40rem] text-ru-muted">
+              New dates appear here as soon as they are set.
+              {open.length > 0 && " Until then, this is what you can join today."}
+            </p>
+          </div>
+        )}
+
+        {open.length > 0 && (
+          <section>
+            <Heading link={{ name: "All courses and workshops", href: "/course" }}>Open for enrolment</Heading>
+            <div className="mt-9">
+              {open.length === 1 ? (
+                <LeadCourse course={open[0]} />
+              ) : (
+                <ul className="grid gap-5 md:grid-cols-2">
+                  {open.slice(0, 4).map((course) => (
+                    <li key={course.id}>
+                      <CourseCard course={course} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </section>
+        )}
+
+        <FilmBand film="globe" title="Where our members have presented">
+          <p className="ru-lead mt-5 max-w-[32rem]">
+            International conferences our researchers have taken part in, with the papers they brought.
+          </p>
+          <ButtonLink href="/international-conferences" className="mt-8 self-start">
+            See the conferences
+          </ButtonLink>
+        </FilmBand>
       </Wrap>
     </>
   );

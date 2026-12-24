@@ -1,14 +1,9 @@
 "use client";
 
 import { cn } from "@/lib/cn";
+import type { Film } from "@/lib/film";
 import { Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-
-/** Each name is a film in /public/film: <name>.av1.mp4, <name>.mp4 and a still, <name>.webp. */
-export type Film =
-  | "home" | "home-tall" | "stacks" | "flask" | "globe" | "trophy" | "people" | "tree"
-  | "book" | "bulb" | "speech" | "calendar" | "pen" | "plane" | "shield" | "flock" | "stairs"
-  | "field-ai" | "field-health" | "field-security" | "field-climate" | "field-social" | "field-data";
 
 const NARROW = "(max-width: 1023px)";
 

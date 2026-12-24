@@ -1,8 +1,9 @@
+import Cover from "@/components/blog/Cover";
+import PostCard from "@/components/blog/PostCard";
 import { MoreLink, PageHeader, Wrap } from "@/components/ui/primitives";
 import { getPost, getPosts } from "@/lib/data";
 import { formatDate } from "@/lib/format";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -30,7 +31,8 @@ export default async function PostPage({ params }: Props) {
   const { id } = await params;
   const post = await getPost(id);
   if (!post) notFound();
-  const others = (await getPosts()).filter((other) => other.id !== post.id).slice(0, 4);
+  const minutes = Math.max(1, Math.round(post.html.replace(/<[^>]+>/g, " ").trim().split(/\s+/).length / 220));
+  const others = (await getPosts()).filter((other) => other.id !== post.id).slice(0, 3);
 
   return (
     <article>
@@ -51,44 +53,36 @@ export default async function PostPage({ params }: Props) {
           )}
           {post.author && post.date && ", "}
           {post.date && <time dateTime={post.date}>{formatDate(post.date)}</time>}
+          <span className="block text-white/75">{minutes} min read</span>
         </p>
       </PageHeader>
       <Wrap className="py-14 lg:py-20">
-        <div className="mx-auto max-w-[46rem]">
-          {post.image && (
-            <Image
-              src={post.image}
-              alt=""
-              width={1472}
-              height={828}
-              priority
-              sizes="(max-width: 800px) 92vw, 736px"
-              className="mb-12 h-auto w-full bg-[#e6eef8]"
-            />
+        {post.image && (
+            <Cover src={post.image} />
           )}
+        <div className="mx-auto max-w-[46rem]">
           <div className="ru-prose text-[1.125rem] leading-[1.8]" dangerouslySetInnerHTML={{ __html: post.html }} />
         </div>
-        <div className="mx-auto mt-16 max-w-[46rem] border-t-2 border-ru-navy pt-6">
-          {others.length > 0 && (
-            <>
-              <h2 className="ru-h3 text-ru-navy">More articles</h2>
-              <ul className="mt-3">
-                {others.map((other) => (
-                  <li key={other.id} className="border-b border-ru-line">
-                    <Link href={`/blog/${other.id}`} className="group block py-4">
-                      <span className="ru-hoverline font-semibold leading-snug text-ru-navy">{other.title}</span>
-                      <span className="mt-1 block text-[0.9375rem] text-ru-muted">{formatDate(other.date)}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-          <MoreLink href="/blog" className="mt-4 text-ru-navy">
+        <p className="mx-auto mt-14 max-w-[46rem] border-t border-ru-line pt-5">
+          <MoreLink href="/blog" className="text-ru-navy">
             All articles
           </MoreLink>
-        </div>
+        </p>
       </Wrap>
+      {others.length > 0 && (
+        <section className="bg-ru-mist py-16 lg:py-24">
+          <Wrap>
+            <h2 className="ru-h2 text-ru-navy">More articles</h2>
+            <ul className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {others.map((other) => (
+                <li key={other.id} className="[&>a]:bg-white">
+                  <PostCard post={other} />
+                </li>
+              ))}
+            </ul>
+          </Wrap>
+        </section>
+      )}
     </article>
   );
 }

@@ -45,8 +45,10 @@ export default function ServicesNotice() {
       className="ru-dialog m-auto max-h-[92dvh] w-[calc(100%-2rem)] max-w-[58rem] bg-white text-ru-ink"
     >
       <div className="grid md:grid-cols-[5fr_6fr]">
-        <div className="ru-dark flex flex-col justify-between bg-ru-navy p-7 text-white sm:p-10">
-          <div>
+        <div className="ru-dark relative flex flex-col overflow-hidden bg-ru-navy p-7 pb-44 text-white sm:p-10 sm:pb-52">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/film/pen.webp" alt="" className="ru-film pointer-events-none absolute inset-x-0 bottom-0 h-48 w-full object-cover object-right sm:h-56" />
+          <div className="relative">
             <h2 id="services-notice-title" className="font-ru-display text-[clamp(1.6rem,1.3rem+1.2vw,2.15rem)] leading-tight tracking-[-0.025em]">
               <span className="block">Your Research.</span>
               <span className="block">Our Support.</span>
@@ -57,7 +59,7 @@ export default function ServicesNotice() {
               of your research journey.
             </p>
           </div>
-          <Link href="/services" onClick={close} className={buttonClass("light", "mt-8 w-full sm:w-fit")}>
+          <Link href="/services" onClick={close} className={buttonClass("gold", "relative mt-8 w-full sm:w-fit")}>
             Explore our services
           </Link>
         </div>
