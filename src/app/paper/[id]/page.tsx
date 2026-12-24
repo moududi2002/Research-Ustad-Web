@@ -1,8 +1,10 @@
 import CitePaper from "@/components/papers/CitePaper";
+import HoverFilm from "@/components/ui/HoverFilm";
 import { buttonClass, FactList, PageHeader, Wrap } from "@/components/ui/primitives";
 import { apa, bibtex } from "@/lib/citation";
 import { SITE_URL } from "@/lib/config";
 import { getAllPapers, getPaper } from "@/lib/data";
+import { filmOf, filmsOf } from "@/lib/fieldFilm";
 import { paperTypeName } from "@/lib/format";
 import { researchAreas } from "@/lib/researchAreas";
 import { ArrowUpRight } from "lucide-react";
@@ -47,6 +49,7 @@ export default async function PaperPage({ params }: Props) {
     .sort((a, b) => b.shared - a.shared || b.other.year - a.other.year)
     .slice(0, 4)
     .map(({ other }) => other);
+  const relatedFilms = filmsOf(related, "stacks");
   const fields = researchAreas.filter((area) => paper.fields.includes(area.key));
 
   const structured = {
@@ -67,7 +70,7 @@ export default async function PaperPage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structured).replace(/</g, "\\u003c") }}
       />
       <PageHeader
-        film={published ? "stacks" : "flask"}
+        film={filmOf(paper, published ? "stacks" : "flask")}
         size="title"
         crumbs={[published ? { name: "Publications", href: "/published" } : { name: "Ongoing projects", href: "/ongoing-projects" }, { name: paper.title }]}
         kicker={`${published ? paperTypeName[paper.type] : "Work in progress"}${paper.year ? `, ${paper.year}` : ""}`}
@@ -103,9 +106,9 @@ export default async function PaperPage({ params }: Props) {
 
       <Wrap className="grid gap-x-16 gap-y-14 py-14 lg:grid-cols-12 lg:py-20">
         <div className="lg:col-span-7">
-          <h2 className="ru-h3 text-ru-navy">Abstract</h2>
+          <h2 className="ru-h2 text-ru-navy">Abstract</h2>
           {paper.abstract ? (
-            <div className="mt-4 max-w-[44rem] space-y-4 text-[1.0938rem] leading-[1.8]">
+            <div className="mt-6 max-w-[44rem] space-y-4 text-[1.125rem] leading-[1.85]">
               {paper.abstract.split(/\n{1,}/).map((line, index) => (
                 <p key={index}>{line}</p>
               ))}
@@ -142,9 +145,9 @@ export default async function PaperPage({ params }: Props) {
           )}
         </div>
 
-        <aside className="space-y-10 lg:col-span-5 xl:col-span-4 xl:col-start-9">
-          <div>
-            <h2 className="mb-3 font-semibold text-ru-navy">Details</h2>
+        <aside className="space-y-10 lg:col-span-5 lg:self-start xl:col-span-4 xl:col-start-9">
+          <div className="border-t-[3px] border-ru-gold bg-ru-mist p-6 sm:p-8">
+            <h2 className="ru-h3 mb-4 text-ru-navy">Details</h2>
             <FactList
               items={[
                 { label: paper.type === "journal" ? "Journal" : "Appeared in", value: paper.venue && <span className="ru-serif-italic font-normal">{paper.venue}</span> },
@@ -181,15 +184,20 @@ export default async function PaperPage({ params }: Props) {
         <section className="border-t border-ru-line bg-ru-mist py-14 lg:py-20">
           <Wrap>
             <h2 className="ru-h2 text-ru-navy">Related papers</h2>
-            <ul className="mt-8 grid gap-x-14 border-t-2 border-ru-navy lg:grid-cols-2">
+            <ul className="mt-9 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {related.map((other) => (
-                <li key={other.id} className="border-b border-ru-line">
-                  <Link href={`/paper/${other.id}`} className="group block py-6">
-                    <span className="ru-h3">
-                      <span className="ru-hoverline text-ru-navy">{other.title}</span>
+                <li key={other.id}>
+                  <Link href={`/paper/${other.id}`} className="group flex h-full flex-col bg-white">
+                    <span className="relative block aspect-[16/8] overflow-hidden bg-ru-navy">
+                      <HoverFilm film={relatedFilms[other.id]} />
                     </span>
-                    <span className="mt-2 block text-[0.9375rem] text-ru-muted">
-                      {[other.venue, other.year].filter(Boolean).join(", ")}
+                    <span className="flex grow flex-col p-6">
+                      <span className="font-semibold leading-snug text-ru-navy">
+                        <span className="ru-hoverline">{other.title}</span>
+                      </span>
+                      <span className="mt-auto block pt-4 text-[0.875rem] text-ru-muted">
+                        {[other.venue, other.year].filter(Boolean).join(", ")}
+                      </span>
                     </span>
                   </Link>
                 </li>

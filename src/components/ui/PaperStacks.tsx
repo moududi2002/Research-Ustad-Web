@@ -50,7 +50,7 @@ export default function PaperStacks({ papers }: { papers: StackPaper[] }) {
   const present = typeOrder.filter((type) => years.some((y) => y.papers.some((p) => p.type === type)));
 
   return (
-    <figure className="w-full" onMouseLeave={() => setActive(null)}>
+    <figure className="relative w-full" onMouseLeave={() => setActive(null)}>
       <ul aria-hidden className="mb-7 flex flex-wrap gap-x-6 gap-y-1 text-[0.875rem] text-white/80">
         {present.map((type) => (
           <li key={type} className="flex items-center gap-2.5">
@@ -128,7 +128,8 @@ export default function PaperStacks({ papers }: { papers: StackPaper[] }) {
         </div>
       </figcaption>
 
-      <table className="sr-only">
+      <div className="sr-only">
+      <table>
         <caption>Published papers by year</caption>
         <thead>
           <tr>
@@ -145,6 +146,7 @@ export default function PaperStacks({ papers }: { papers: StackPaper[] }) {
           ))}
         </tbody>
       </table>
+      </div>
     </figure>
   );
 }

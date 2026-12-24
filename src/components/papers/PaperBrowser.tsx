@@ -6,6 +6,8 @@ import { researchAreas } from "@/lib/researchAreas";
 import type { Paper } from "@/lib/types";
 import { Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { cn } from "@/lib/cn";
+import HoverFilm from "@/components/ui/HoverFilm";
 import PaperRow from "./PaperRow";
 
 const STEP = 12;
@@ -82,9 +84,9 @@ export default function PaperBrowser({
 
   const select = (key: keyof Filters, label: string, all: string, options: { value: string; name: string }[]) =>
     options.length > 1 && (
-      <label className="min-w-0 flex-1">
+      <label className="min-w-0 flex-1 lg:w-44 lg:flex-none">
         <span className="mb-1.5 block text-[0.875rem] font-semibold text-ru-navy">{label}</span>
-        <select value={filters[key]} onChange={(event) => update({ [key]: event.target.value })} className="ru-field-box">
+        <select value={filters[key]} onChange={(event) => update({ [key]: event.target.value })} className="ru-field-box min-h-14">
           <option value="">{all}</option>
           {options.map((option) => (
             <option key={option.value} value={option.value}>
@@ -97,8 +99,39 @@ export default function PaperBrowser({
 
   return (
     <div>
-      <form role="search" onSubmit={(event) => event.preventDefault()} className="space-y-5">
-        <label className="relative block">
+      {fields.length > 2 && (
+        <div
+          role="group"
+          aria-label="Filter by field"
+          className="ru-rail -mx-5 mb-8 flex snap-x gap-3 overflow-x-auto scroll-px-5 px-5 pb-1 sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:mx-0 lg:mb-10 lg:grid lg:grid-cols-6 lg:px-0"
+        >
+          {fields.map((area) => {
+            const active = filters.field === area.key;
+            return (
+              <button
+                key={area.key}
+                type="button"
+                aria-pressed={active}
+                onClick={() => update({ field: active ? "" : area.key })}
+                className={cn(
+                  "ru-dark group relative flex aspect-[5/6] w-[44%] max-w-[12rem] shrink-0 cursor-pointer snap-start flex-col justify-end overflow-hidden bg-ru-navy p-4 text-left text-white outline-offset-[3px] transition-shadow duration-300 lg:w-auto lg:max-w-none",
+                  active ? "shadow-[inset_0_-6px_0_0_#d9a441]" : filters.field && "opacity-75 hover:opacity-100"
+                )}
+              >
+                <span aria-hidden className="absolute inset-x-0 top-0 h-[66%]">
+                  <HoverFilm film={area.film} />
+                </span>
+                <span className="relative font-ru-display text-[1.0625rem] leading-snug">{area.name}</span>
+                <span className={cn("relative mt-1 text-[0.875rem]", active ? "font-semibold text-ru-gold" : "text-white/75")}>
+                  {plural(papers.filter((paper) => paper.fields.includes(area.key)).length, "paper")}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+      <form role="search" onSubmit={(event) => event.preventDefault()} className="gap-4 max-lg:space-y-5 lg:flex lg:items-end">
+        <label className="relative block grow">
           <span className="sr-only">Search papers by title, author, venue or DOI</span>
           <Search aria-hidden className="absolute left-4 top-1/2 size-5 -translate-y-1/2 text-ru-muted" />
           <input
@@ -110,7 +143,6 @@ export default function PaperBrowser({
           />
         </label>
         <div className="grid grid-cols-2 gap-4 lg:flex">
-          {select("field", "Field", "All fields", fields.map((area) => ({ value: area.key, name: area.name })))}
           {select("type", "Type", "All types", types)}
           {select("year", "Year", "All years", years.map((year) => ({ value: String(year), name: String(year) })))}
           {showStatus &&

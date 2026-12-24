@@ -1,71 +1,47 @@
-"use client";
-
+import { cn } from "@/lib/cn";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import type { ReactNode } from "react";
 import type { Film } from "./HeroFilm";
+import HoverFilm from "./HoverFilm";
 
-/** A linked picture that comes to life when it is pointed at or focused. */
+/** A linked picture that comes to life when it is pointed at or focused. `figure` puts a large number on it. */
 export default function FilmTile({
   film,
   href,
   title,
   text,
   note,
+  figure,
+  className,
 }: {
   film: Film;
   href: string;
   title: string;
   text: string;
   note?: string;
+  figure?: ReactNode;
+  className?: string;
 }) {
-  const video = useRef<HTMLVideoElement>(null);
-  const [live, setLive] = useState(false);
-
-  const start = () => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    setLive(true);
-    video.current?.play().catch(() => {});
-  };
-  const stop = () => video.current?.pause();
-
   return (
-    <Link
-      href={href}
-      onPointerEnter={(event) => event.pointerType === "mouse" && start()}
-      onPointerLeave={stop}
-      onFocus={start}
-      onBlur={stop}
-      className="ru-dark group flex h-full flex-col bg-ru-navy text-white"
-    >
+    <Link href={href} className={cn("ru-dark group flex h-full flex-col bg-ru-navy text-white", className)}>
       <span className="relative block aspect-[16/10] overflow-hidden">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`/film/${film}.webp`} alt="" loading="lazy" className="absolute inset-0 size-full object-cover object-right" />
-        {live && (
-          <video
-            ref={video}
-            autoPlay
-            muted
-            loop
-            playsInline
-            aria-hidden
-            tabIndex={-1}
-            className="absolute inset-0 size-full object-cover object-right"
-          >
-            <source src={`/film/${film}.av1.mp4`} type='video/mp4; codecs="av01.0.08M.08"' />
-            <source src={`/film/${film}.mp4`} type="video/mp4" />
-          </video>
-        )}
+        <HoverFilm film={film} />
       </span>
-      <span className="flex grow flex-col p-6 pt-4 sm:p-7 sm:pt-4">
+      <span className="relative flex grow flex-col p-6 pt-4 sm:p-7 sm:pt-4">
+        {figure && (
+          <span className="mb-2 block font-ru-display text-[clamp(2.75rem,2.2rem+1.8vw,3.75rem)] leading-none tracking-[-0.04em]">
+            {figure}
+          </span>
+        )}
         <span className="flex items-center justify-between gap-4">
           <span className="ru-h3">{title}</span>
           <ArrowRight
             aria-hidden
-            className="size-5 text-ru-gold transition-transform duration-300 ease-ru group-hover:translate-x-1.5"
+            className="size-5 shrink-0 text-ru-gold transition-transform duration-300 ease-ru group-hover:translate-x-1.5"
           />
         </span>
-        <span className="mb-5 mt-2 text-[0.9375rem] leading-relaxed text-white/80">{text}</span>
+        <span className={cn("mt-2 text-[0.9375rem] leading-relaxed text-white/80", note && "mb-5")}>{text}</span>
         {note && <span className="mt-auto text-[0.875rem] font-semibold text-ru-gold">{note}</span>}
       </span>
     </Link>

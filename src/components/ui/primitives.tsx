@@ -220,7 +220,12 @@ export function PageHeader({
     <header className="ru-dark relative overflow-hidden bg-ru-navy text-white">
       <HeroFilm
         film={film}
-        className="ru-film inset-x-0 bottom-0 h-60 object-cover object-right sm:h-80 lg:inset-y-0 lg:left-auto lg:right-[max(0px,calc((100vw-1560px)/2))] lg:h-full lg:w-[75rem] lg:max-w-[88%]"
+        className={cn(
+          "inset-x-0 bottom-0 h-60 object-cover sm:h-80 lg:inset-y-0 lg:left-auto lg:h-full",
+          film.startsWith("field-")
+            ? "ru-film-float lg:right-[max(1rem,calc((100vw-1440px)/2))] lg:w-[43%] lg:max-w-[42rem]"
+            : "ru-film object-right lg:right-[max(0px,calc((100vw-1560px)/2))] lg:w-[75rem] lg:max-w-[88%]"
+        )}
       />
       <Wrap className="relative pb-[16rem] pt-8 sm:pb-[21rem] lg:flex lg:min-h-[31rem] lg:flex-col lg:pb-16 lg:pt-10">
         <Breadcrumbs items={crumbs} light />

@@ -3,6 +3,7 @@ import PaperStacks from "@/components/ui/PaperStacks";
 import Portrait from "@/components/ui/Portrait";
 import HeroFilm from "@/components/ui/HeroFilm";
 import { Breadcrumbs, Wrap } from "@/components/ui/primitives";
+import { cn } from "@/lib/cn";
 import { getMember } from "@/lib/data";
 import { formatDate, plural } from "@/lib/format";
 import { roleOf } from "@/lib/people";
@@ -95,29 +96,38 @@ export default async function MemberPage({ params }: Props) {
         </Wrap>
       </header>
 
-      <Wrap className="space-y-16 py-14 lg:space-y-24 lg:py-24">
-        {empty && <p className="text-ru-muted">{member.name} has not added a profile yet.</p>}
-        {member.about && (
-          <Block title="About">
-            <div className="ru-lead max-w-[46rem] space-y-4">
-              {member.about.split(/\n+/).map((line, index) => (
-                <p key={index}>{line}</p>
-              ))}
-            </div>
-          </Block>
-        )}
-        {member.interests.length > 0 && (
-          <Block title="Research interests">
-            <ul className="flex flex-wrap gap-2.5">
-              {member.interests.map((interest) => (
-                <li key={interest} className="border border-ru-line px-4 py-2 text-[0.9688rem] font-medium text-ru-navy">
-                  {interest}
-                </li>
-              ))}
-            </ul>
-          </Block>
-        )}
-      </Wrap>
+      {(empty || member.about || member.interests.length > 0) && (
+        <Wrap className="grid gap-x-16 gap-y-12 py-14 lg:grid-cols-12 lg:py-24">
+          {empty && <p className="text-ru-muted lg:col-span-12">{member.name} has not added a profile yet.</p>}
+          {member.about && (
+            <section className={member.interests.length > 0 ? "lg:col-span-7" : "lg:col-span-12"}>
+              <h2 className="ru-h2 text-ru-navy">About</h2>
+              <div
+                className={cn(
+                  "ru-lead mt-6 space-y-4",
+                  member.interests.length === 0 && member.about.length > 700 ? "lg:columns-2 lg:gap-x-16" : "max-w-[46rem]"
+                )}
+              >
+                {member.about.split(/\n+/).map((line, index) => (
+                  <p key={index}>{line}</p>
+                ))}
+              </div>
+            </section>
+          )}
+          {member.interests.length > 0 && (
+            <section className={member.about ? "border-t-[3px] border-ru-gold bg-ru-mist p-7 sm:p-10 lg:col-span-5 lg:self-start" : "lg:col-span-12"}>
+              <h2 className="ru-title text-ru-navy">Research interests</h2>
+              <ul className="mt-6 flex flex-wrap gap-2.5">
+                {member.interests.map((interest) => (
+                  <li key={interest} className="bg-white px-4 py-2 text-[0.9688rem] font-medium text-ru-navy ring-1 ring-ru-line">
+                    {interest}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </Wrap>
+      )}
 
       {published.length > 2 && (
         <section className="ru-dark bg-ru-navy py-16 text-white lg:py-24">

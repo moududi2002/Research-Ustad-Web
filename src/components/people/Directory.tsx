@@ -7,7 +7,7 @@ import { groupByRole } from "@/lib/people";
 import type { Member } from "@/lib/types";
 import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
-import MemberCard from "./MemberCard";
+import MemberTile from "./MemberTile";
 
 export default function Directory({ members }: { members: Member[] }) {
   const [query, setQuery] = useState("");
@@ -36,7 +36,7 @@ export default function Directory({ members }: { members: Member[] }) {
   return (
     <div>
       <div className="grid gap-x-14 gap-y-6 lg:grid-cols-12 lg:items-end">
-        <label className="relative block lg:col-span-5">
+        <label className="relative block lg:col-span-4">
           <span className="sr-only">Search members by name, institution or interest</span>
           <Search aria-hidden className="absolute left-4 top-1/2 size-5 -translate-y-1/2 text-ru-muted" />
           <input
@@ -47,7 +47,7 @@ export default function Directory({ members }: { members: Member[] }) {
             className="ru-field-box min-h-14 pl-12 text-[1.0625rem]"
           />
         </label>
-        <div role="group" aria-label="Filter by role" className="flex flex-wrap gap-x-7 gap-y-1 lg:col-span-7 lg:justify-end">
+        <div role="group" aria-label="Filter by role" className="flex flex-wrap gap-x-6 gap-y-1 lg:col-span-8 lg:justify-end">
           {[{ key: "", many: "Everyone", members }, ...all].map((item) => (
             <button
               key={item.key}
@@ -69,14 +69,21 @@ export default function Directory({ members }: { members: Member[] }) {
       </p>
 
       {groups.map((group) => (
-        <section key={group.key} aria-label={group.many} className="mt-16 grid gap-x-12 gap-y-7 border-t-2 border-ru-navy pt-6 lg:mt-20 lg:grid-cols-12">
-          <h2 className="ru-h3 text-ru-navy lg:col-span-2">
-            <span className="lg:sticky lg:top-28">{group.many}</span>
+        <section key={group.key} aria-labelledby={`role-${group.key.replace(/\W+/g, "-")}`} className="mt-16 lg:mt-24">
+          <h2 id={`role-${group.key.replace(/\W+/g, "-")}`} className="ru-h2 flex items-baseline gap-4 text-ru-navy">
+            {group.many}
+            <span className="text-[1.25rem] tracking-normal text-ru-gold-ink">{group.members.length}</span>
           </h2>
-          <ul className="grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 lg:col-span-10 lg:grid-cols-5 lg:gap-x-6">
+          {/* Leads are set larger than the rest */}
+          <ul
+            className={cn(
+              "mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:gap-4",
+              group.key === "Team Lead" ? "lg:grid-cols-4" : "lg:grid-cols-5"
+            )}
+          >
             {group.members.map((member) => (
               <li key={member.id}>
-                <MemberCard member={member} />
+                <MemberTile member={member} showPlace sizes="(max-width: 640px) 46vw, (max-width: 1024px) 30vw, 310px" />
               </li>
             ))}
           </ul>

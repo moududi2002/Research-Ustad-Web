@@ -1,37 +1,9 @@
-import Portrait from "@/components/ui/Portrait";
+import MemberTile, { LeadTile } from "@/components/people/MemberTile";
 import { Heading, Wrap } from "@/components/ui/primitives";
 import Reveal from "@/components/ui/Reveal";
-import { groupByRole, officersOf, roleOf } from "@/lib/people";
+import { groupByRole, officersOf } from "@/lib/people";
 import { cn } from "@/lib/cn";
 import type { Member } from "@/lib/types";
-import Link from "next/link";
-
-/** A portrait with the name set over its foot. */
-function Tile({ member, large = false }: { member: Member; large?: boolean }) {
-  return (
-    <Link href={`/team-members/${member.id}`} className="ru-dark group relative block size-full overflow-hidden bg-ru-navy">
-      <Portrait
-        src={member.photo}
-        name={member.name}
-        sizes={large ? "(max-width: 640px) 92vw, 430px" : "(max-width: 640px) 46vw, (max-width: 1024px) 30vw, 215px"}
-        className={cn("size-full", large ? "aspect-[4/5] lg:aspect-auto" : "aspect-[4/5]")}
-      />
-      <span
-        className={cn(
-          "absolute inset-x-0 bottom-0 bg-linear-to-t from-ru-navy-deep/95 via-ru-navy-deep/70 via-55% to-transparent text-white",
-          large ? "p-7 pt-20" : "p-3.5 pt-9 sm:p-4 sm:pt-10"
-        )}
-      >
-        <span className={cn("block leading-snug", large ? "font-ru-display text-[1.5rem]" : "text-[0.9375rem] font-semibold")}>
-          <span className="ru-hoverline">{member.name}</span>
-        </span>
-        <span className={cn("mt-0.5 block leading-snug text-ru-gold", large ? "text-[1rem]" : "text-[0.8125rem]")}>
-          {roleOf(member)}
-        </span>
-      </span>
-    </Link>
-  );
-}
 
 export default function People({ members }: { members: Member[] }) {
   if (members.length === 0) return null;
@@ -55,7 +27,7 @@ export default function People({ members }: { members: Member[] }) {
               <>
                 <div className="col-span-full sm:col-span-3 lg:relative lg:col-span-2 lg:row-span-2">
                   <div className="lg:absolute lg:inset-0">
-                    <Tile member={first} large />
+                    <LeadTile member={first} />
                   </div>
                 </div>
                 <blockquote className="col-span-full flex flex-col justify-center bg-ru-gold p-7 text-ru-navy-deep sm:col-span-3 sm:p-8 lg:col-span-2 lg:row-span-2 lg:p-9">
@@ -69,7 +41,7 @@ export default function People({ members }: { members: Member[] }) {
             )}
             {others.map((member, index) => (
               <div key={member.id} className={cn("sm:col-span-2 lg:col-span-1", index > 5 && "max-sm:hidden", index > 8 && "sm:max-lg:hidden")}>
-                <Tile member={member} />
+                <MemberTile member={member} className="bg-white" />
               </div>
             ))}
           </div>

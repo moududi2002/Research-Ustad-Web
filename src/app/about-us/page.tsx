@@ -1,9 +1,17 @@
-import Portrait from "@/components/ui/Portrait";
-import { MoreLink, PageHeader, Section } from "@/components/ui/primitives";
-import Reveal from "@/components/ui/Reveal";
-import { getMembers } from "@/lib/data";
-import { groupByRole, officersOf } from "@/lib/people";
+import Numbers from "@/components/about/Numbers";
+import HeroFilm from "@/components/ui/HeroFilm";
+import { PageHeader, Wrap } from "@/components/ui/primitives";
+import {
+  getAchievements,
+  getConferences,
+  getCourses,
+  getMembers,
+  getOngoingPapers,
+  getPublishedPapers,
+} from "@/lib/data";
+import { officersOf } from "@/lib/people";
 import type { Member } from "@/lib/types";
+import { Check } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -66,55 +74,55 @@ const cooMessage = [
   "I believe that meaningful progress comes from consistency, transparency, teamwork and a genuine commitment to learning. We will continue working to make Research Ustad a dependable platform for the next generation of researchers.",
 ];
 
+/** A message set as text: the opening line large, the rest beneath it. */
 function Message({
   heading,
   name,
   role,
   member,
   paragraphs,
-  flipped = false,
 }: {
   heading: string;
   name: string;
   role: string;
   member?: Member;
   paragraphs: string[];
-  flipped?: boolean;
 }) {
   const [opening, ...rest] = paragraphs;
   return (
-    <article className="grid gap-x-14 gap-y-8 lg:grid-cols-10">
-      <div className={flipped ? "lg:order-2 lg:col-span-4" : "lg:col-span-4"}>
-        <div className="lg:sticky lg:top-28">
-          <Portrait src={member?.photo} name={name} sizes="(max-width: 1024px) 92vw, 430px" />
-          <p className="mt-5 font-semibold text-ru-navy">{name}</p>
-          <p className="text-ru-muted">{role}</p>
-          {member && (
-            <p className="mt-2 text-[0.9375rem] font-semibold text-ru-gold-ink">
-              <Link href={`/team-members/${member.id}`} className="ru-link">
-                View profile
-              </Link>
-            </p>
-          )}
-        </div>
+    <article className="flex flex-col border-t-[3px] border-ru-gold bg-white p-7 sm:p-10 lg:p-12">
+      <h3 className="font-semibold text-ru-gold-ink">{heading}</h3>
+      <p className="mt-5 font-ru-display text-[clamp(1.25rem,1.1rem+0.6vw,1.55rem)] leading-[1.5] tracking-[-0.015em] text-ru-navy">
+        {opening}
+      </p>
+      <div className="mt-6 space-y-4">
+        {rest.map((text) => (
+          <p key={text.slice(0, 24)}>{text}</p>
+        ))}
       </div>
-      <div className="lg:col-span-6">
-        <h3 className="font-semibold text-ru-gold-ink">{heading}</h3>
-        <p className="mt-4 font-ru-display text-[clamp(1.3rem,1.15rem+0.8vw,1.75rem)] leading-[1.5] tracking-[-0.015em] text-ru-navy">
-          {opening}
-        </p>
-        <div className="mt-7 space-y-5">
-          {rest.map((text) => (
-            <p key={text.slice(0, 24)}>{text}</p>
-          ))}
-        </div>
-      </div>
+      <p className="mt-auto pt-8 font-semibold text-ru-navy">
+        {member ? (
+          <Link href={`/team-members/${member.id}`} className="ru-link">
+            {name}
+          </Link>
+        ) : (
+          name
+        )}
+      </p>
+      <p className="text-ru-muted">{role}</p>
     </article>
   );
 }
 
 export default async function AboutPage() {
-  const members = await getMembers();
+  const [members, papers, ongoing, achievements, conferences, courses] = await Promise.all([
+    getMembers(),
+    getPublishedPapers(),
+    getOngoingPapers(),
+    getAchievements(),
+    getConferences(),
+    getCourses(),
+  ]);
   const officers = officersOf(members);
   const founder = officers.find((member) => /founder|ceo/i.test(member.title));
   const coo = officers.find((member) => member !== founder && /coo|operating/i.test(member.title));
@@ -128,44 +136,65 @@ export default async function AboutPage() {
         lead="We are an interdisciplinary research organization that helps students, aspiring researchers and scholars through mentorship, academic development, collaboration and global learning opportunities."
       />
 
-      <Section number="01" name="Who we are">
-        <div className="grid gap-x-14 gap-y-8 lg:grid-cols-10">
-          <h2 className="ru-h2 text-ru-navy lg:col-span-5">Making meaningful research more accessible.</h2>
-          <div className="space-y-5 lg:col-span-5 lg:pt-2">
-            <p className="ru-lead">
-              We bring together experienced mentors, academic advisors, research associates and aspiring researchers to
-              share knowledge, learn by doing and work on research together.
-            </p>
-            <p>
-              From research ideas and methodology to data analysis, academic writing, manuscript preparation and
-              publication guidance, our initiatives support people at different stages of their academic development.
-            </p>
-            <p>
-              We believe research is about more than publishing papers. It is about asking important questions,
-              developing critical thinking, generating reliable knowledge and finding solutions to real-world problems.
-            </p>
-          </div>
+      <Wrap className="grid gap-x-16 gap-y-8 py-20 lg:grid-cols-12 lg:py-28">
+        <h2 className="ru-h2 text-ru-navy lg:col-span-5">Making meaningful research more accessible.</h2>
+        <div className="space-y-5 lg:col-span-7 lg:pt-1.5">
+          <p className="ru-lead">
+            We bring together experienced mentors, academic advisors, research associates and aspiring researchers to
+            share knowledge, learn by doing and work on research together.
+          </p>
+          <p>
+            From research ideas and methodology to data analysis, academic writing, manuscript preparation and
+            publication guidance, our initiatives support people at different stages of their academic development.
+          </p>
+          <p>
+            We believe research is about more than publishing papers. It is about asking important questions,
+            developing critical thinking, generating reliable knowledge and finding solutions to real-world problems.
+          </p>
         </div>
-      </Section>
+      </Wrap>
 
-      <Section number="02" name="Mission and vision" tone="mist">
-        <div className="grid gap-x-14 gap-y-14 lg:grid-cols-10">
+      <Numbers
+        papers={papers}
+        members={members}
+        ongoing={ongoing.length}
+        achievements={achievements.length}
+        conferences={conferences.length}
+        courses={courses.length}
+      />
+
+      <Wrap className="py-20 lg:py-28">
+        <div className="grid gap-x-16 gap-y-10 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <h2 className="ru-h2 text-ru-navy">Our mission</h2>
             <p className="ru-lead mt-6">
               To empower aspiring researchers and scholars by providing accessible research education, structured
               mentorship, practical academic support and opportunities for meaningful collaboration.
             </p>
-            <ul className="mt-8 border-t-2 border-ru-navy">
-              {missionPoints.map((point) => (
-                <li key={point} className="border-b border-ru-line py-3.5">
-                  {point}
-                </li>
-              ))}
-            </ul>
           </div>
-          <div className="lg:col-span-5">
-            <h2 className="ru-h2 text-ru-navy">Our vision</h2>
+          <ul className="grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:col-span-7 lg:pt-2">
+            {missionPoints.map((point) => (
+              <li key={point} className="flex gap-4">
+                <span aria-hidden className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-ru-gold text-ru-navy-deep">
+                  <Check className="size-4" strokeWidth={2.5} />
+                </span>
+                {point}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="mt-16 grid lg:mt-24 lg:grid-cols-12">
+          <div className="ru-dark relative min-h-[17rem] overflow-hidden bg-ru-navy sm:min-h-[22rem] lg:col-span-6">
+            <HeroFilm
+              film="globe"
+              lazy
+              className="inset-0 object-cover object-right"
+              buttonClassName="bottom-4 left-4 sm:left-4 lg:bottom-4 lg:left-4"
+            />
+          </div>
+          <div className="bg-ru-gold p-7 text-ru-navy-deep sm:p-10 lg:col-span-6 lg:p-14">
+            <h2 className="ru-h2">Our vision</h2>
             <p className="ru-lead mt-6">
               To build a globally connected research community where knowledge, opportunities and academic guidance are
               accessible to everyone.
@@ -174,83 +203,80 @@ export default async function AboutPage() {
               We aspire to contribute to a future in which researchers from diverse backgrounds can collaborate,
               innovate and create meaningful contributions to science, education and society.
             </p>
-            <blockquote className="ru-dark mt-10 bg-ru-navy p-8 text-white sm:p-10">
-              <p className="font-ru-display text-[clamp(1.25rem,1.1rem+0.8vw,1.65rem)] leading-[1.5] tracking-[-0.015em]">
-                A world where curiosity has the opportunity to become meaningful scientific contribution.
-              </p>
-            </blockquote>
           </div>
         </div>
-      </Section>
+      </Wrap>
 
-      <Section number="03" name="Leadership">
-        <h2 className="ru-h2 text-ru-navy">The people behind our vision</h2>
-        <div className="mt-12 space-y-20 lg:mt-16 lg:space-y-28">
-          <Message
-            heading="A message from our founder"
-            name={founder?.name ?? "Anichur Rahman"}
-            role="Founder & Chief Executive Officer"
-            member={founder}
-            paragraphs={founderMessage}
-          />
-          <Message
-            heading="A message from our COO"
-            name={coo?.name ?? "Md. Abul Ala Moududi"}
-            role="Chief Operating Officer"
-            member={coo}
-            paragraphs={cooMessage}
-            flipped
-          />
-        </div>
-      </Section>
-
-      <Section number="04" name="How we work" tone="navy">
-        <h2 className="ru-h2 max-w-[24ch]">From a first question to a finished contribution.</h2>
-        <ol className="mt-12 grid border-t-2 border-white/60 sm:grid-cols-2 lg:mt-16 lg:grid-cols-3">
-          {journey.map((step, index) => (
-            <li key={step.name} className="border-b border-white/20 py-8 sm:pr-10">
-              <p className="ru-h3">
-                <span className="mr-3 text-ru-gold">{index + 1}</span>
-                {step.name}
-              </p>
-              <p className="mt-3 text-white/75">{step.text}</p>
-            </li>
-          ))}
-        </ol>
-      </Section>
-
-      <Section number="05" name="Our commitment">
-        <h2 className="ru-h2 max-w-[24ch] text-ru-navy">Research built on integrity and responsibility.</h2>
-        <dl className="mt-10 grid gap-x-14 border-t-2 border-ru-navy lg:mt-14 lg:grid-cols-2">
-          {commitments.map((item) => (
-            <div key={item.name} className="border-b border-ru-line py-7">
-              <dt className="ru-h3 text-ru-navy">{item.name}</dt>
-              <dd className="mt-2.5 text-ru-muted">{item.text}</dd>
+      <section className="border-t border-ru-line">
+        <Wrap className="grid gap-x-10 gap-y-6 py-20 lg:grid-cols-12 lg:py-28">
+          <div className="lg:col-span-6">
+            <div className="lg:sticky lg:top-28">
+              <h2 className="ru-h2 max-w-[18ch] text-ru-navy">From a first question to a finished contribution.</h2>
+              <div className="relative mt-4 aspect-[6/5] max-w-[36rem]">
+                <HeroFilm
+                  film="stairs"
+                  lazy
+                  className="inset-0 object-contain"
+                  buttonClassName="bottom-0 left-0 border-ru-navy/30 bg-white text-ru-navy hover:border-ru-navy hover:bg-ru-navy hover:text-white sm:left-0 lg:bottom-0 lg:left-0"
+                />
+              </div>
             </div>
-          ))}
-        </dl>
-      </Section>
-
-      {members.length > 0 && (
-        <Section number="06" name="People" tone="mist">
-          <h2 className="ru-h2 max-w-[24ch] text-ru-navy">One team with different strengths.</h2>
-          <Reveal className="mt-10 lg:mt-14">
-            <dl className="grid grid-cols-2 border-t-2 border-ru-navy sm:grid-cols-3 lg:grid-cols-5">
-              {groupByRole(members).map((role) => (
-                <div key={role.key} className="flex flex-col-reverse justify-end border-b border-ru-line py-6 pr-4">
-                  <dt className="mt-3 text-ru-muted">{role.members.length === 1 ? role.key : role.many}</dt>
-                  <dd className="font-ru-display text-[clamp(2.5rem,2rem+1.6vw,3.6rem)] leading-none tracking-[-0.035em] text-ru-navy">
-                    {role.members.length}
-                  </dd>
+          </div>
+          <ol className="lg:col-span-6">
+            {journey.map((step, index) => (
+              <li key={step.name} className="group/step relative grid grid-cols-[3.5rem_1fr] gap-x-5 pb-11 last:pb-0 sm:gap-x-7">
+                <span
+                  aria-hidden
+                  className="absolute bottom-0 left-7 top-14 w-px bg-ru-line group-last/step:hidden"
+                />
+                <span className="grid size-14 place-items-center rounded-full bg-ru-navy font-ru-display text-[1.375rem] text-ru-gold">
+                  {index + 1}
+                </span>
+                <div className="pt-2.5">
+                  <h3 className="ru-title text-ru-navy">{step.name}</h3>
+                  <p className="mt-2.5 max-w-[30rem] text-ru-muted">{step.text}</p>
                 </div>
-              ))}
-            </dl>
-          </Reveal>
-          <MoreLink href="/team-members" className="mt-8 text-ru-navy">
-            Meet everyone
-          </MoreLink>
-        </Section>
-      )}
+              </li>
+            ))}
+          </ol>
+        </Wrap>
+      </section>
+
+      <section className="ru-dark overflow-hidden bg-ru-navy-deep text-white">
+        <Wrap className="grid gap-x-14 gap-y-12 py-20 lg:grid-cols-12 lg:py-28">
+          <h2 className="ru-h2 lg:col-span-4">Research built on integrity and responsibility.</h2>
+          <dl className="grid gap-x-12 gap-y-11 sm:grid-cols-2 lg:col-span-8">
+            {commitments.map((item) => (
+              <div key={item.name} className="border-l-[3px] border-ru-gold pl-6">
+                <dt className="ru-h3">{item.name}</dt>
+                <dd className="mt-2.5 text-white/80">{item.text}</dd>
+              </div>
+            ))}
+          </dl>
+        </Wrap>
+      </section>
+
+      <section className="bg-ru-mist py-20 lg:py-28">
+        <Wrap>
+          <h2 className="ru-h2 text-ru-navy">In their own words</h2>
+          <div className="mt-10 grid gap-5 lg:mt-14 lg:grid-cols-2">
+            <Message
+              heading="A message from our founder"
+              name={founder?.name ?? "Anichur Rahman"}
+              role="Founder & Chief Executive Officer"
+              member={founder}
+              paragraphs={founderMessage}
+            />
+            <Message
+              heading="A message from our COO"
+              name={coo?.name ?? "Md. Abul Ala Moududi"}
+              role="Chief Operating Officer"
+              member={coo}
+              paragraphs={cooMessage}
+            />
+          </div>
+        </Wrap>
+      </section>
     </>
   );
 }

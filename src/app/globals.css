@@ -349,6 +349,26 @@
     animation: ru-countdown 30s linear forwards;
   }
 
+  /* Charts draw themselves once, when first seen */
+  .ru-growth-plot {
+    clip-path: inset(-12px -12px -2px -12px);
+  }
+  .ru-growth[data-state="waiting"] .ru-growth-plot {
+    clip-path: inset(-12px 100% -2px -12px);
+  }
+  .ru-growth[data-state="in"] .ru-growth-plot {
+    transition: clip-path 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .ru-bar {
+    transform-origin: left;
+  }
+  .ru-bars[data-state="waiting"] .ru-bar {
+    transform: scaleX(0);
+  }
+  .ru-bars[data-state="in"] .ru-bar {
+    transition: transform 0.9s cubic-bezier(0.22, 0.8, 0.24, 1), background-color 0.2s;
+  }
+
   /* Reveal is progressive: without JavaScript everything stays visible */
   .ru-reveal[data-state="waiting"] {
     opacity: 0;

@@ -39,11 +39,15 @@ export default function Portrait({
           className="object-cover object-top transition-transform duration-700 ease-ru group-hover:scale-[1.035]"
         />
       ) : (
-        <span
-          aria-hidden
-          className="absolute inset-0 grid place-items-center font-ru-display text-[2rem] tracking-tight text-ru-blue"
-        >
-          {initials(name)}
+        <span aria-hidden className="absolute inset-0 grid place-items-center bg-ru-navy">
+          {/* Flying papers behind the initials; the name decides which part is seen */}
+          <span
+            className="absolute inset-0 bg-[url('/film/flock.webp')] bg-[length:auto_170%] opacity-35 transition-transform duration-700 ease-ru group-hover:scale-110"
+            style={{ backgroundPosition: `${40 + ((name.length * 17) % 60)}% 50%` }}
+          />
+          <span className="relative -mt-[18%] font-ru-display text-[clamp(2.25rem,1.6rem+2vw,3.25rem)] tracking-tight text-white">
+            {initials(name)}
+          </span>
         </span>
       )}
     </div>

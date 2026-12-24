@@ -3,23 +3,68 @@
 import Dialog from "@/components/ui/Dialog";
 import Poster from "@/components/ui/Poster";
 import { buttonClass, EmptyNote } from "@/components/ui/primitives";
+import { cn } from "@/lib/cn";
 import type { Notice } from "@/lib/types";
 import Image from "next/image";
 import { useState } from "react";
 
 const STEP = 12;
 
-/** Posters in a grid; opening one shows it large with its full text. */
-export default function NoticeGallery({ items, empty }: { items: Notice[]; empty: string }) {
+/**
+ * Posters that open large with their full text. "grid" leads with the newest
+ * one and sets the rest in columns; "rows" suits a short list, one per row.
+ */
+export default function NoticeGallery({
+  items,
+  empty,
+  layout = "grid",
+}: {
+  items: Notice[];
+  empty: string;
+  layout?: "grid" | "rows";
+}) {
   const [shown, setShown] = useState(STEP);
   const [open, setOpen] = useState<Notice | null>(null);
 
   if (items.length === 0) return <EmptyNote title={empty} />;
 
+  const wide = layout === "rows" ? items : items.slice(0, 1);
+  const rest = layout === "rows" ? [] : items.slice(1);
+
   return (
     <>
-      <ul className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-        {items.slice(0, shown).map((item) => (
+      <ul className="space-y-6">
+        {wide.map((item, index) => (
+          <li key={item.id}>
+            <button
+              type="button"
+              onClick={() => setOpen(item)}
+              className="group grid w-full cursor-pointer border-t-[3px] border-ru-gold bg-ru-mist text-left lg:grid-cols-12"
+            >
+              <Poster
+                src={item.image}
+                alt=""
+                sizes="(max-width: 1024px) 92vw, 640px"
+                className={cn(
+                  "aspect-square bg-[#dbe6f3] sm:aspect-[4/3] lg:col-span-6 lg:aspect-auto lg:min-h-[32rem] [&_img]:p-4 sm:[&_img]:p-8",
+                  index % 2 === 1 && "lg:order-last"
+                )}
+              />
+              <span className="flex flex-col justify-center p-7 sm:p-10 lg:col-span-6 lg:p-14">
+                <span className="ru-title text-ru-navy">
+                  <span className="ru-hoverline">{item.title}</span>
+                </span>
+                {item.description && (
+                  <span className="mt-5 whitespace-pre-line leading-relaxed text-ru-muted line-clamp-[8]">{item.description}</span>
+                )}
+                <span className="ru-link mt-6 self-start font-semibold text-ru-gold-ink">Read more</span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <ul className="mt-16 grid gap-x-8 gap-y-14 empty:hidden sm:grid-cols-2 lg:grid-cols-3">
+        {rest.slice(0, shown).map((item) => (
           <li key={item.id}>
             <button type="button" onClick={() => setOpen(item)} className="group block w-full cursor-pointer text-left">
               <Poster
@@ -39,9 +84,9 @@ export default function NoticeGallery({ items, empty }: { items: Notice[]; empty
           </li>
         ))}
       </ul>
-      {shown < items.length && (
+      {shown < rest.length && (
         <button type="button" onClick={() => setShown(shown + STEP)} className={buttonClass("outline", "mt-14 w-full cursor-pointer sm:w-auto")}>
-          Show {Math.min(STEP, items.length - shown)} more
+          Show {Math.min(STEP, rest.length - shown)} more
         </button>
       )}
 
