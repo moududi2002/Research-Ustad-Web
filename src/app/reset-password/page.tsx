@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Set a new password", robots: { index
 export default async function ResetPasswordPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;
   return (
-    <AuthFrame title="Set a new password." lead="Choose one you do not use anywhere else.">
+    <AuthFrame film="field-security" title="Set a new password." lead="Choose one you do not use anywhere else.">
       <ResetForm email={String(params.email ?? "")} token={String(params.token ?? "")} />
     </AuthFrame>
   );

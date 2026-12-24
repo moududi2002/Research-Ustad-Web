@@ -1,13 +1,25 @@
 "use client";
 
 import { ButtonLink, Wrap } from "@/components/ui/primitives";
+import { legalLinks } from "@/lib/site";
 import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 
-/** Invitation above the footer, over a still of the flying papers. Pages that already end in a contact form skip it. */
+/** Pages that end in a contact link of their own, or where someone is in the middle of something. */
+const without = [
+  "/",
+  "/contact",
+  "/login",
+  "/forget-password",
+  "/reset-password",
+  "/payment/result",
+  ...legalLinks.map((link) => link.href),
+];
+
+/** Invitation above the footer, over a still of the flying papers. */
 export default function FooterInvitation() {
-  if (["/", "/contact"].includes(usePathname())) return null;
+  if (without.includes(usePathname())) return null;
   return (
     <div className="relative overflow-hidden bg-ru-navy">
       <Image

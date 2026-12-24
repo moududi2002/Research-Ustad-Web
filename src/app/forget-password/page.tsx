@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Forgot password", robots: { index: f
 
 export default function ForgetPasswordPage() {
   return (
-    <AuthFrame title="Forgot your password?" lead="Enter your email address and we will send you a link to set a new one.">
+    <AuthFrame film="key" title="Forgot your password?" lead="Enter your email address and we will send you a link to set a new one.">
       <ForgotForm />
     </AuthFrame>
   );

@@ -18,7 +18,11 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     // The old site had two About pages; both addresses keep working.
-    return [{ source: "/about", destination: "/about-us", permanent: true }];
+    return [
+      { source: "/about", destination: "/about-us", permanent: true },
+      // The payment result page also answered at this address.
+      { source: "/api/payment/result", destination: "/payment/result", permanent: false },
+    ];
   },
 };
 

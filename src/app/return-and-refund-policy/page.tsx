@@ -1,5 +1,7 @@
 import GatewayCharges from "@/components/legal/GatewayCharges";
-import LegalPage from "@/components/legal/LegalPage";
+import LegalPage, { type Point } from "@/components/legal/LegalPage";
+import { BookOpen, Calculator, CalendarDays, FileText } from "lucide-react";
+import RefundExample from "@/components/legal/RefundExample";
 import Link from "next/link";
 import type { Metadata } from "next";
 
@@ -8,6 +10,13 @@ export const metadata: Metadata = {
   description: "Refund rules for participants enrolled in paid courses offered by Research Ustad.",
   alternates: { canonical: "/return-and-refund-policy" },
 };
+
+const points: Point[] = [
+  { icon: CalendarDays, title: "Seven days to ask", text: "Request a refund within seven calendar days from the date of the first scheduled class.", section: "section-2" },
+  { icon: Calculator, title: "What is deducted", text: "The fee for classes already attended, and payment charges that are not returned to us.", section: "section-3" },
+  { icon: FileText, title: "What to send", text: "Your registered name and contact, the course, the transaction number, the date and amount, and a short reason.", section: "section-6" },
+  { icon: BookOpen, title: "Paid courses only", text: "Mentorship, consultation, thesis and publication services are not automatically covered.", section: "section-10" },
+];
 
 const sections = [
   { id: "section-1", name: "General Policy" },
@@ -30,6 +39,8 @@ export default function ReturnAndRefundPolicyPage() {
       lead="A transparent refund framework for participants enrolled in paid courses offered by Research Ustad."
       updated="5 November 2026"
       path="/return-and-refund-policy"
+      film="coins"
+      points={points}
       sections={sections}
     >
       <div className="mb-10 border-l-[3px] border-ru-gold bg-ru-mist px-6 py-5">
@@ -96,34 +107,7 @@ export default function ReturnAndRefundPolicyPage() {
         </p>
 
         <h3>Refund calculation</h3>
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Description</th>
-                <th>Amount</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Total course fee paid</td>
-                <td>BDT 5,000</td>
-              </tr>
-              <tr>
-                <td>Fee for attended classes</td>
-                <td>BDT 1,000</td>
-              </tr>
-              <tr>
-                <td>Non-refundable gateway charges</td>
-                <td>BDT 100</td>
-              </tr>
-              <tr>
-                <td>Illustrative refundable amount</td>
-                <td>BDT 3,900</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <RefundExample />
 
         <p>
           The figures above are illustrative only and are not actual

@@ -1,5 +1,6 @@
 import GatewayCharges from "@/components/legal/GatewayCharges";
-import LegalPage from "@/components/legal/LegalPage";
+import LegalPage, { type Point } from "@/components/legal/LegalPage";
+import { ClipboardCheck, Milestone, PenLine, Scale } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
 
@@ -8,6 +9,13 @@ export const metadata: Metadata = {
   description: "Terms governing the use of the Research Ustad website, courses, research activities, mentorship and appointments.",
   alternates: { canonical: "/terms-and-conditions" },
 };
+
+const points: Point[] = [
+  { icon: ClipboardCheck, title: "Confirming a place", text: "Sending a form does not by itself confirm a place. It may wait for an eligibility review, a free seat or a verified payment.", section: "section-4" },
+  { icon: Scale, title: "Honest research", text: "Plagiarism, invented data and improper authorship are prohibited for everyone who takes part.", section: "section-10" },
+  { icon: PenLine, title: "Your work is yours", text: "Participants keep the rights in their original work, subject to third-party rights and any agreement.", section: "section-11" },
+  { icon: Milestone, title: "No promised results", text: "We do not guarantee publication, scholarships, admission, jobs or exam results.", section: "section-13" },
+];
 
 const sections = [
   { id: "section-1", name: "Introduction and Acceptance" },
@@ -40,6 +48,8 @@ export default function TermsAndConditionsPage() {
       lead="These terms govern your access to and participation in Research Ustad's website, educational programmes, research activities, mentorship, appointments and related services."
       updated="5 November 2026"
       path="/terms-and-conditions"
+      film="shield"
+      points={points}
       sections={sections}
     >
       <div className="mb-10 border-l-[3px] border-ru-gold bg-ru-mist px-6 py-5">

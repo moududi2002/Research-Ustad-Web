@@ -1,4 +1,5 @@
-import LegalPage from "@/components/legal/LegalPage";
+import LegalPage, { type Point } from "@/components/legal/LegalPage";
+import { CreditCard, HandCoins, MapPinOff, UserCheck } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
 
@@ -7,6 +8,13 @@ export const metadata: Metadata = {
   description: "How Research Ustad collects, uses, stores and protects personal information.",
   alternates: { canonical: "/privacy-policy" },
 };
+
+const points: Point[] = [
+  { icon: CreditCard, title: "Payment details", text: "Card and mobile banking credentials are generally processed by the payment provider, not by us.", section: "section-2" },
+  { icon: MapPinOff, title: "No precise location", text: "We record basic device information and a masked network address, not where exactly you are.", section: "section-3" },
+  { icon: HandCoins, title: "Not for sale", text: "We do not intend to sell personal information to third parties.", section: "section-7" },
+  { icon: UserCheck, title: "You can ask", text: "Ask what we hold about you, have it corrected, or request deletion where the law allows.", section: "section-11" },
+];
 
 const sections = [
   { id: "section-1", name: "Introduction" },
@@ -33,6 +41,8 @@ export default function PrivacyPolicyPage() {
       lead="This policy explains how Research Ustad collects, uses, stores, protects and processes personal information when you use our website, courses, applications and services."
       updated="5 November 2026"
       path="/privacy-policy"
+      film="field-security"
+      points={points}
       sections={sections}
     >
       <div className="mb-10 border-l-[3px] border-ru-gold bg-ru-mist px-6 py-5">
