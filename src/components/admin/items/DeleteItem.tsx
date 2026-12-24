@@ -7,8 +7,15 @@ import { isLeaving } from "../leaving";
 import { useToast } from "../Toaster";
 import { actionClass, Panel } from "../ui";
 
-export default function DeleteItem({ kind, id, title }: { kind: "courses" | "events"; id: string; title: string }) {
-  const one = kind === "courses" ? "course" : "event";
+const names = {
+  courses: { one: "course", text: "Deleting takes the course off this website. The workshop site and its registrations are not touched." },
+  events: { one: "event", text: "Deleting takes the event off this website." },
+  papers: { one: "paper", text: "Deleting takes the paper off this website and off the profiles of all its authors." },
+  blog: { one: "post", text: "Deleting takes the post off this website." },
+};
+
+export default function DeleteItem({ kind, id, title }: { kind: keyof typeof names; id: string; title: string }) {
+  const { one, text } = names[kind];
   const [asking, setAsking] = useState(false);
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
@@ -16,7 +23,7 @@ export default function DeleteItem({ kind, id, title }: { kind: "courses" | "eve
   return (
     <Panel className="mt-10">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
-        <p>Deleting takes the {one} off this website. The workshop site and its registrations are not touched.</p>
+        <p>{text}</p>
         <button
           type="button"
           onClick={() => {

@@ -1,14 +1,18 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { clean } from "../format";
 import { WORKSHOP_URL } from "../config";
+import { safeHtml, textOf } from "../html";
+import { dashboardPath, ROLE_COOKIE, TOKEN_COOKIE } from "../session";
 import { getProgrammes } from "../workshop";
 import { ApiError, api, session } from "./api";
 import { agendaHtml } from "./agenda";
 import { fromField } from "./dates";
 import type {
+  Approval,
   Candidate,
   ChosenPerson,
   CourseInput,
@@ -18,6 +22,8 @@ import type {
   NoticeInput,
   NoticeKind,
   OrderedList,
+  PaperInput,
+  PostInput,
   Result,
 } from "./types";
 
@@ -174,11 +180,17 @@ export async function deleteNotice(kind: NoticeKind, id: string, title: string) 
   });
 }
 
-export async function approve(kind: "paper" | "blog", id: string) {
-  if (!isId(id)) return { ok: false as const, message: "This entry does not exist." };
-  return change(kind === "paper" ? "Paper approved. It is on the website now." : "Post approved. It is on the website now.", async () => {
-    if (kind === "paper") await api(`/paper/approve/${id}`, "PUT");
-    else await api(`/blog/${id}/status`, "PATCH", { status: "approved" });
+const approvalSaid = {
+  paper: { approved: "Paper approved. It is on the website now.", pending: "The paper is off the website and waits for approval again.", rejected: "" },
+  blog: { approved: "Post approved. It is on the website now.", pending: "The post is off the website and waits for approval again.", rejected: "Post declined. It is not shown on the website." },
+};
+
+export async function setApproval(kind: "paper" | "blog", id: string, state: Approval) {
+  const message = approvalSaid[kind]?.[state];
+  if (!isId(id) || !message) return { ok: false as const, message: "This entry does not exist." };
+  return change(message, async () => {
+    if (kind === "paper") await api(`/paper/${state === "approved" ? "approve" : "reject"}/${id}`, "PUT");
+    else await api(`/blog/${id}/status`, "PATCH", { status: state });
   });
 }
 
@@ -315,26 +327,124 @@ export async function saveEvent(id: string | null, input: EventInput) {
   });
 }
 
-export async function deleteItem(kind: "courses" | "events", id: string, title: string) {
-  if (!isId(id) || !["courses", "events"].includes(kind)) return { ok: false as const, message: "This entry does not exist." };
+/* ── Papers and posts ───────────────────────────────────── */
+
+/** What an admin adds is on the website at once; what a member adds waits for approval. */
+const sentIn = async (title: string) => {
+  const { role } = await session();
+  const admin = role !== "user";
+  return { admin, message: admin ? `“${clean(title)}” was added.` : `“${clean(title)}” was sent. It appears on the website after approval.` };
+};
+
+export async function savePaper(id: string | null, input: PaperInput) {
+  if (id !== null && !isId(id)) return { ok: false as const, message: "This paper does not exist." };
+  const { admin, message } = await sentIn(input.title);
+  const authors = (Array.isArray(input.authors) ? input.authors : [])
+    .map((author) => ({ name: text(author?.name), role: text(author?.role, 60) || "Author", ...(isId(author?.memberId) && { user: author.memberId }) }))
+    .filter((author) => author.name.length > 1)
+    .slice(0, 100);
+  if (authors.length === 0) return { ok: false as const, message: "Add at least one author." };
+  const doi = text(input.link, 600).match(/^(?:doi:\s*)?(10\.\d{4,}\/\S+)$/i)?.[1];
+  const impact = Number(input.impactFactor);
+  return change(id ? "Changes saved." : message, async () => {
+    const fields = {
+      title: text(input.title, 600),
+      year: Math.round(Number(input.year)) || new Date().getFullYear(),
+      paperType: ["conference", "book chapter"].includes(input.type) ? input.type : "journal",
+      status: input.ongoing ? "ongoing" : "published",
+      // The backend asks for a name; the site shows none for this one
+      journal: text(input.venue) || "N/A",
+      visitLink: doi ? `https://doi.org/${doi}` : link(input.link),
+      journalRank: /^Q[1-4]$/.test(input.rank) ? input.rank : "",
+      abstract: text(input.abstract, 12_000),
+      keywords: list(input.keywords).filter((word) => word.length > 1),
+      researchArea: text(input.researchArea),
+      volume: text(input.volume, 60),
+      impactFactor: impact > 0 ? impact : null,
+      citations: count(input.citations) ?? 0,
+      funding: text(input.funding, 1000),
+      authors,
+    };
+    if (id) {
+      await api(`/paper/update/${id}`, "PUT", fields);
+      return id;
+    }
+    return String((await api("/paper/add", "POST", { ...fields, isApproved: admin }))?._id ?? "");
+  });
+}
+
+export async function savePost(id: string | null, input: PostInput) {
+  if (id !== null && !isId(id)) return { ok: false as const, message: "This post does not exist." };
+  if (!isId(input.category)) return { ok: false as const, message: "Choose a category." };
+  const content = safeHtml(String(input.content ?? "").slice(0, 400_000));
+  if (textOf(content).length < 10) return { ok: false as const, message: "The post has no text yet." };
+  const { admin, message } = await sentIn(input.title);
+  return change(id ? "Changes saved." : message, async () => {
+    const date = fromField(input.date);
+    const fields = {
+      title: text(input.title, 200),
+      category: input.category,
+      imageUrl: text(input.imageUrl, 600),
+      content,
+      ...(date && { publishedDate: date }),
+    };
+    if (id) {
+      await api(`/blog/${id}`, "PATCH", fields);
+      return id;
+    }
+    return String((await api("/blog", "POST", { ...fields, status: admin ? "approved" : "pending" }))?.blog?._id ?? "");
+  });
+}
+
+/* ── Own profile and super admin ────────────────────────── */
+
+export async function updateOwnProfile(input: MemberInput) {
+  return change("Your profile is saved.", async () => {
+    await api("/users/research-members/me", "PUT", {
+      ...memberFields(input),
+      contactNo: text(input.contactNo, 40),
+      ...(input.image && { image: text(input.image, 600) }),
+    });
+  });
+}
+
+/** Gives the super admin role to someone else. Both have to log in again afterwards. */
+export async function handOver(id: string) {
+  if (!isId(id)) return { ok: false as const, message: "Choose a person first." };
+  const result = await change("", async () => {
+    await api("/users/superadmin/replace", "POST", { newSuperAdminId: id });
+  });
+  if (!result.ok) return result;
+  const jar = await cookies();
+  jar.delete(TOKEN_COOKIE);
+  jar.delete(ROLE_COOKIE);
+  redirect("/login");
+}
+
+const itemPath = { courses: "/course", events: "/event", papers: "/paper/delete", blog: "/blog" };
+
+export async function deleteItem(kind: keyof typeof itemPath, id: string, title: string) {
+  if (!isId(id) || !Object.hasOwn(itemPath, kind)) return { ok: false as const, message: "This entry does not exist." };
   const result = await change(`“${title}” was deleted.`, async () => {
-    await api(`/${kind === "courses" ? "course" : "event"}/${id}`, "DELETE");
+    await api(`${itemPath[kind]}/${id}`, "DELETE");
   });
   // The page this came from is gone with the entry
-  if (result.ok) redirect(`/admin/dashboard/${kind}`);
+  if (result.ok) redirect(`${dashboardPath((await session()).role)}/${kind}`);
   return result;
 }
 
-export async function saveCategory(id: string | null, name: string) {
-  if (id !== null && !isId(id)) return { ok: false as const, message: "This category does not exist." };
+const categoryPath = { courses: "/category", blog: "/blog-category" };
+
+export async function saveCategory(kind: keyof typeof categoryPath, id: string | null, name: string) {
+  if ((id !== null && !isId(id)) || !Object.hasOwn(categoryPath, kind)) return { ok: false as const, message: "This category does not exist." };
   return change(id ? "Name changed." : `“${text(name, 50)}” was added.`, async () => {
-    await api(id ? `/category/${id}` : "/category", id ? "PATCH" : "POST", { name: text(name, 50) });
+    await api(`${categoryPath[kind]}${id ? `/${id}` : ""}`, id ? "PATCH" : "POST", { name: text(name, 50) });
   });
 }
 
-export async function deleteCategory(id: string, name: string) {
-  if (!isId(id)) return { ok: false as const, message: "This category does not exist." };
+export async function deleteCategory(kind: keyof typeof categoryPath, id: string, name: string) {
+  if (!isId(id) || !Object.hasOwn(categoryPath, kind)) return { ok: false as const, message: "This category does not exist." };
   return change(`“${name}” was deleted.`, async () => {
-    await api(`/category/${id}`, "DELETE");
+    await api(`${categoryPath[kind]}/${id}`, "DELETE");
   });
 }

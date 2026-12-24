@@ -1,9 +1,10 @@
 "use client";
 
-import { approve } from "@/lib/admin/actions";
+import { setApproval } from "@/lib/admin/actions";
 import type { Waiting as Entry } from "@/lib/admin/types";
 import { plural } from "@/lib/format";
-import { Check, ChevronDown, ExternalLink } from "lucide-react";
+import { Check, ChevronDown, ExternalLink, Pencil } from "lucide-react";
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useToast } from "../Toaster";
 import { actionClass } from "../ui";
@@ -61,12 +62,16 @@ function Row({ entry }: { entry: Entry }) {
             <button
               type="button"
               disabled={pending}
-              onClick={() => start(async () => toast(await approve(entry.kind, entry.id)))}
+              onClick={() => start(async () => toast(await setApproval(entry.kind, entry.id, "approved")))}
               className={actionClass("navy")}
             >
               <Check aria-hidden className="size-4.5" />
               {pending ? "Approving…" : "Approve"}
             </button>
+            <Link href={`/admin/dashboard/${entry.kind === "paper" ? "papers" : "blog"}/${entry.id}`} className={actionClass("line")}>
+              <Pencil aria-hidden className="size-4.5" />
+              Edit first
+            </Link>
             {entry.link && (
               <a href={entry.link} target="_blank" rel="noopener noreferrer" className={actionClass("line")}>
                 <ExternalLink aria-hidden className="size-4.5" />

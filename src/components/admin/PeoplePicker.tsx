@@ -3,6 +3,7 @@
 import { loadLmsTeachers } from "@/lib/admin/actions";
 import type { Candidate, ChosenPerson } from "@/lib/admin/types";
 import { cn } from "@/lib/cn";
+import { plainName } from "@/lib/people";
 import { ArrowUp, LoaderCircle, Plus, Search, X } from "lucide-react";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { AreaField, TextField } from "./fields";
@@ -11,8 +12,6 @@ import Thumb from "./Thumb";
 import { actionClass } from "./ui";
 
 type Lms = { state: "loading" } | { state: "failed"; message: string } | { state: "ready"; people: Candidate[] };
-
-const plain = (name: string) => name.toLowerCase().replace(/\b(dr|md|mst|prof|sk)\b\.?/g, "").replace(/[^\p{L}]+/gu, " ").trim();
 
 /**
  * Teachers or speakers: chosen from the team, from the LMS of the workshop
@@ -52,11 +51,11 @@ export default function PeoplePicker({
         if (left) return;
         if (!result.ok) return setLms({ state: "failed", message: result.message });
         // Someone who is on the team is chosen from there, so the course page can link the profile
-        const names = new Set(candidates.map((person) => plain(person.name)));
+        const names = new Set(candidates.map((person) => plainName(person.name)));
         const ids = new Set(candidates.map((person) => person.memberId));
         setLms({
           state: "ready",
-          people: (result.data ?? []).filter((person) => !ids.has(person.teamMemberId) && !names.has(plain(person.name))),
+          people: (result.data ?? []).filter((person) => !ids.has(person.teamMemberId) && !names.has(plainName(person.name))),
         });
       })
       .catch(() => !left && setLms({ state: "failed", message: "The workshop site could not be reached." }));

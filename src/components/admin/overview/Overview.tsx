@@ -1,15 +1,10 @@
 import { getMe, getOverview } from "@/lib/admin/data";
 import { formatDate, plural } from "@/lib/format";
-import Image from "next/image";
 import Link from "next/link";
 import Thumb from "../Thumb";
 import { LoadError, Panel } from "../ui";
+import Greeting from "./Greeting";
 import Waiting from "./Waiting";
-
-const greeting = () => {
-  const hour = Number(new Date().toLocaleString("en-GB", { hour: "2-digit", hour12: false, timeZone: "Asia/Dhaka" }));
-  return hour >= 4 && hour < 12 ? "Good morning" : hour >= 12 && hour < 17 ? "Good afternoon" : "Good evening";
-};
 
 export default async function Overview() {
   const [me, data] = await Promise.all([getMe(), getOverview()]);
@@ -20,37 +15,21 @@ export default async function Overview() {
 
   const figures = [
     { name: "Team members", value: counts.members, href: "/admin/dashboard/members" },
-    { name: "Papers", value: counts.papers, href: "/allpapers" },
+    { name: "Papers", value: counts.papers, href: "/admin/dashboard/papers" },
     { name: "Achievements", value: counts.achievements, href: "/admin/dashboard/achievements" },
     { name: "Conferences", value: counts.conferences, href: "/admin/dashboard/conferences" },
     { name: "Courses", value: counts.courses, href: "/admin/dashboard/courses" },
     { name: "Events", value: counts.events, href: "/admin/dashboard/events" },
-    { name: "Blog posts", value: counts.posts, href: "/blog" },
+    { name: "Blog posts", value: counts.posts, href: "/admin/dashboard/blog" },
   ];
 
   return (
     <>
-      <header className="ru-dark relative overflow-hidden bg-ru-navy text-white">
-        <Image
-          src="/film/flock.webp"
-          alt=""
-          fill
-          priority
-          sizes="(max-width: 1024px) 100vw, 1250px"
-          className="object-cover object-right opacity-40 sm:opacity-70 [mask-image:linear-gradient(90deg,transparent_18%,#000_70%)]"
-        />
-        <div className="relative px-6 py-9 sm:px-9 sm:py-12">
-          <h1 className="max-w-[30ch] font-ru-display text-[clamp(1.65rem,1.3rem+1.5vw,2.5rem)] leading-[1.2] tracking-[-0.022em]">
-            {greeting()}
-            {me?.name && `, ${me.name}`}.
-          </h1>
-          <p className="mt-3 max-w-[34rem] text-white/85">
-            {parts.length
-              ? `${parts.join(" and ")} from members ${waiting.length === 1 ? "is" : "are"} waiting for your approval.`
-              : "Everything that members sent in has been answered."}
-          </p>
-        </div>
-      </header>
+      <Greeting name={me?.name}>
+        {parts.length
+          ? `${parts.join(" and ")} from members ${waiting.length === 1 ? "is" : "are"} waiting for your approval.`
+          : "Everything that members sent in has been answered."}
+      </Greeting>
 
       <ul className="grid grid-cols-2 border-l border-ru-line bg-white sm:grid-cols-4 xl:grid-cols-7">
         {figures.map((item) => (

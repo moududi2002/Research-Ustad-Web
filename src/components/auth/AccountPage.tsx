@@ -30,7 +30,7 @@ export default async function AccountPage() {
               ]}
             />
           </div>
-          {!me && <div className="mt-5"><LoadError message="Your profile details did not arrive. Reload the page to try again." /></div>}
+          {!me && <div className="mt-5"><LoadError title="Your details could not be loaded." message="Reload the page to try again." /></div>}
           {role !== "superAdmin" && (
             <div className="mt-6">
               <ViewLink href={`/team-members/${id}`}>View public profile</ViewLink>

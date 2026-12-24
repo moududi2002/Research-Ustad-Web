@@ -29,11 +29,14 @@ export default function SortableList<T extends { id: string }>({
   items,
   onOrder,
   nameOf,
+  short,
   children,
 }: {
   items: T[];
   onOrder: (items: T[]) => void;
   nameOf: (item: T) => string;
+  /** For a short list with much in each row: phones go without the button to the top. */
+  short?: boolean;
   children: (item: T) => ReactNode;
 }) {
   const list = useRef<HTMLOListElement>(null);
@@ -180,7 +183,7 @@ export default function SortableList<T extends { id: string }>({
                 disabled={index === 0}
                 onClick={() => move(index, 0)}
                 title="Move to the top"
-                className="grid size-11 shrink-0 cursor-pointer place-items-center text-ru-navy hover:bg-ru-mist disabled:invisible"
+                className={cn("grid size-11 shrink-0 cursor-pointer place-items-center text-ru-navy hover:bg-ru-mist disabled:invisible", short && "max-sm:hidden")}
               >
                 <ArrowUpToLine aria-hidden className="size-4.5" />
                 <span className="sr-only">Move {nameOf(item)} to the top</span>

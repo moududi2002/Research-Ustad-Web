@@ -1,7 +1,7 @@
 "use client";
 
 import { FormMessage } from "@/components/ui/FormMessage";
-import { createMember, updateMember } from "@/lib/admin/actions";
+import { createMember, updateMember, updateOwnProfile } from "@/lib/admin/actions";
 import type { MemberInput } from "@/lib/admin/types";
 import { roles } from "@/lib/people";
 import { Copy, Plus, RefreshCw, Trash2 } from "lucide-react";
@@ -70,6 +70,7 @@ export function NewMember({ designations }: { designations: string[] }) {
 
 export function MemberForm({
   id,
+  own = false,
   initial = empty,
   designations,
   focus = false,
@@ -77,6 +78,8 @@ export function MemberForm({
 }: {
   /** Set when an existing member is edited. */
   id?: string;
+  /** Someone edits their own profile. */
+  own?: boolean;
   initial?: MemberInput;
   designations: string[];
   focus?: boolean;
@@ -115,7 +118,7 @@ export function MemberForm({
     setError("");
     start(async () => {
       try {
-        const result = id ? await updateMember(id, input) : await createMember({ ...input, email, password, role, place });
+        const result = own ? await updateOwnProfile(input) : id ? await updateMember(id, input) : await createMember({ ...input, email, password, role, place });
         if (!result.ok) return setError(result.message);
         toast(result);
         if (!id) onAdded?.({ id: String(result.data ?? ""), name: input.fullName.trim() });
@@ -136,7 +139,9 @@ export function MemberForm({
             <div ref={name} className="sm:col-span-2">
               <TextField label="Full name" required maxLength={120} autoComplete="off" value={input.fullName} onChange={(event) => set("fullName", event.target.value)} />
             </div>
-            {other ? (
+            {own ? (
+              <TextField label="Designation" value={input.designation} readOnly hint="Set by an admin" className="[&_input]:bg-ru-mist" />
+            ) : other ? (
               <TextField
                 label="Designation"
                 required
@@ -274,7 +279,7 @@ export function MemberForm({
               onChange={(event) => set("socialLinks", { ...input.socialLinks, [link.key]: event.target.value })}
             />
           ))}
-          <TextField label="Phone" type="tel" autoComplete="off" value={input.contactNo} onChange={(event) => set("contactNo", event.target.value)} hint="Not shown on the website" />
+          <TextField label="Phone" type="tel" autoComplete="off" value={input.contactNo} onChange={(event) => set("contactNo", event.target.value)} hint={own ? "Only you and the admins see it" : "Only admins and the member see it"} />
         </div>
       </More>
 

@@ -47,6 +47,7 @@ export default function PostList({ posts }: { posts: Post[] }) {
           <Link href={`/blog/${lead.slug}`} className="group grid border-t-[3px] border-ru-gold bg-ru-mist lg:grid-cols-12">
             <Poster
               src={lead.image}
+              instead="book"
               alt=""
               sizes="(max-width: 1024px) 92vw, 760px"
               className="aspect-[16/9] w-full self-center bg-[#dbe6f3] lg:col-span-7 [&_img]:p-0"

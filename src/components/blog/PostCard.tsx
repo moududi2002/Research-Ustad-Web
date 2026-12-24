@@ -8,6 +8,7 @@ export default function PostCard({ post }: { post: Post }) {
     <Link href={`/blog/${post.slug}`} className="group flex h-full flex-col bg-ru-mist">
       <Poster
         src={post.image}
+        instead="book"
         alt=""
         sizes="(max-width: 640px) 92vw, 420px"
         className="aspect-[16/9] bg-[#dbe6f3] [&_img]:object-cover [&_img]:p-0"

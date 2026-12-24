@@ -6,12 +6,13 @@ import type { Category } from "@/lib/admin/types";
 import { plural } from "@/lib/format";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useState, useTransition } from "react";
-import ConfirmDialog from "../ConfirmDialog";
-import { useToast } from "../Toaster";
-import { actionClass, Panel } from "../ui";
+import ConfirmDialog from "./ConfirmDialog";
+import { useToast } from "./Toaster";
+import { actionClass, Panel } from "./ui";
 
-/** The kinds that the public list of courses can be filtered by. */
-export default function Categories({ items }: { items: Category[] }) {
+/** The categories that courses or blog posts are sorted into. */
+export default function Categories({ kind, items }: { kind: "courses" | "blog"; items: Category[] }) {
+  const one = kind === "courses" ? "course" : "post";
   const [editing, setEditing] = useState<string | null>(null);
   const [removing, setRemoving] = useState<Category | null>(null);
   const [error, setError] = useState("");
@@ -19,17 +20,17 @@ export default function Categories({ items }: { items: Category[] }) {
   const toast = useToast();
 
   return (
-    <Panel className="mt-8" title="Categories" text="Visitors can show one category at a time.">
+    <Panel className="mt-8" title="Categories" text={kind === "courses" ? "Visitors can show one category at a time." : "Shown above the title of each post."}>
       <ul className="border-t border-ru-line">
         {items.map((item) => (
           <li key={item.id} className="flex min-h-14 items-center gap-3 border-b border-ru-line py-1.5">
             {editing === item.id ? (
-              <NameForm label="Name of the category" initial={item.name} action="Save" id={item.id} onDone={() => setEditing(null)} />
+              <NameForm kind={kind} label="Name of the category" initial={item.name} action="Save" id={item.id} onDone={() => setEditing(null)} />
             ) : (
               <>
                 <p className="min-w-0 flex-1">
                   <span className="inline-block font-semibold text-ru-navy first-letter:uppercase">{item.name}</span>
-                  <span className="ml-3 text-[0.9375rem] text-ru-muted">{plural(item.courses, "course")}</span>
+                  <span className="ml-3 text-[0.9375rem] text-ru-muted">{plural(item.count, one)}</span>
                 </p>
                 <button type="button" title="Rename" onClick={() => setEditing(item.id)} className={actionClass("quiet", "size-11 p-0")}>
                   <Pencil aria-hidden className="size-4.5" strokeWidth={1.75} />
@@ -53,7 +54,7 @@ export default function Categories({ items }: { items: Category[] }) {
         ))}
       </ul>
       <div className="mt-4">
-        <NameForm label="New category" initial="" action="Add" id={null} />
+        <NameForm kind={kind} label="New category" initial="" action="Add" id={null} />
       </div>
       {removing && (
         <ConfirmDialog
@@ -65,21 +66,35 @@ export default function Categories({ items }: { items: Category[] }) {
           onClose={() => setRemoving(null)}
           onConfirm={() =>
             start(async () => {
-              const result = await deleteCategory(removing.id, removing.name);
+              const result = await deleteCategory(kind, removing.id, removing.name);
               if (!result.ok) return setError(result.message);
               toast(result);
               setRemoving(null);
             })
           }
         >
-          <p>{removing.courses ? `${plural(removing.courses, "course")} will be without a category. The courses themselves stay.` : "No course uses it."}</p>
+          <p>{removing.count ? `${plural(removing.count, one)} will be without a category. The ${one}s themselves stay.` : `No ${one} uses it.`}</p>
         </ConfirmDialog>
       )}
     </Panel>
   );
 }
 
-function NameForm({ id, label, initial, action, onDone }: { id: string | null; label: string; initial: string; action: string; onDone?: () => void }) {
+function NameForm({
+  kind,
+  id,
+  label,
+  initial,
+  action,
+  onDone,
+}: {
+  kind: "courses" | "blog";
+  id: string | null;
+  label: string;
+  initial: string;
+  action: string;
+  onDone?: () => void;
+}) {
   const [name, setName] = useState(initial);
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
@@ -92,7 +107,7 @@ function NameForm({ id, label, initial, action, onDone }: { id: string | null; l
         if (!name.trim() || pending) return;
         setError("");
         start(async () => {
-          const result = await saveCategory(id, name);
+          const result = await saveCategory(kind, id, name);
           if (!result.ok) return setError(result.message);
           toast(result);
           if (!id) setName("");

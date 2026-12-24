@@ -1,4 +1,4 @@
-import Categories from "@/components/admin/courses/Categories";
+import Categories from "@/components/admin/Categories";
 import ItemManager from "@/components/admin/items/ItemManager";
 import { LoadError, PageTitle } from "@/components/admin/ui";
 import { getAdminCourses, getCategories } from "@/lib/admin/data";
@@ -18,7 +18,7 @@ export default async function Page() {
   }
   return (
     <ItemManager kind="courses" items={courses.items}>
-      {!categories.error && <Categories items={categories.items} />}
+      {!categories.error && <Categories kind="courses" items={categories.items} />}
     </ItemManager>
   );
 }

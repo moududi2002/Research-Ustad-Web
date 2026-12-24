@@ -21,6 +21,10 @@ const rank = ({ title }: Placed) => (/founder|ceo/i.test(title) ? 0 : executive.
 
 export const roleOf = (member: Member) => (executive.test(member.title) ? member.title : member.designation);
 
+/** A name without titles, dots and capitals, to recognise the same person written in two ways. */
+export const plainName = (name: string) =>
+  name.toLowerCase().replace(/\b(dr|md|mst|prof|sk)\b\.?/g, "").replace(/[^\p{L}]+/gu, " ").trim();
+
 type Placed = Pick<Member, "designation" | "title" | "order">;
 
 /** Members grouped in the order above; roles added later in the dashboard follow at the end. */

@@ -44,12 +44,12 @@ export const actionClass = (tone: Tone = "navy", className?: string) =>
   );
 
 /** A list could not be loaded: says why, instead of showing it as empty. */
-export function LoadError({ message }: { message: string }) {
+export function LoadError({ title = "This list could not be loaded.", message }: { title?: string; message: string }) {
   return (
     <div className="flex gap-3.5 border border-[#e3b9b5] bg-[#fdf3f2] p-5 text-[#7a231d]">
       <TriangleAlert aria-hidden className="mt-1 size-5 shrink-0" />
       <div>
-        <p className="font-semibold">This list could not be loaded.</p>
+        <p className="font-semibold">{title}</p>
         <p className="mt-0.5">{message}</p>
       </div>
     </div>

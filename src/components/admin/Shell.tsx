@@ -3,7 +3,24 @@
 import { logout } from "@/lib/actions";
 import { cn } from "@/lib/cn";
 import type { Role } from "@/lib/session";
-import { Award, CalendarDays, ExternalLink, GraduationCap, LayoutDashboard, LogOut, Menu, Presentation, UserRound, Users, X, type LucideIcon } from "lucide-react";
+import {
+  Award,
+  CalendarDays,
+  ExternalLink,
+  FileText,
+  GraduationCap,
+  KeyRound,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  PenLine,
+  Presentation,
+  ShieldCheck,
+  UserRound,
+  Users,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -17,22 +34,49 @@ interface Entry {
   icon: LucideIcon;
 }
 
-const adminNav: { name?: string; entries: Entry[] }[] = [
+type Nav = { name?: string; entries: Entry[] }[];
+
+const adminNav = (role: Role): Nav => [
   { entries: [{ name: "Overview", href: "/admin/dashboard", icon: LayoutDashboard }] },
   {
     name: "Website",
     entries: [
       { name: "Team members", href: "/admin/dashboard/members", icon: Users },
+      { name: "Papers", href: "/admin/dashboard/papers", icon: FileText },
+      { name: "Blog", href: "/admin/dashboard/blog", icon: PenLine },
       { name: "Courses", href: "/admin/dashboard/courses", icon: GraduationCap },
       { name: "Events", href: "/admin/dashboard/events", icon: CalendarDays },
       { name: "Achievements", href: "/admin/dashboard/achievements", icon: Award },
       { name: "Conferences", href: "/admin/dashboard/conferences", icon: Presentation },
     ],
   },
-  { name: "You", entries: [{ name: "Account", href: "/admin/dashboard/account", icon: UserRound }] },
+  {
+    name: "You",
+    entries: [
+      { name: "My profile", href: "/admin/dashboard/profile", icon: UserRound },
+      { name: "Account", href: "/admin/dashboard/account", icon: KeyRound },
+      ...(role === "superAdmin" ? [{ name: "Super admin", href: "/admin/dashboard/super-admin", icon: ShieldCheck }] : []),
+    ],
+  },
 ];
 
-const memberNav: typeof adminNav = [{ entries: [{ name: "Account", href: "/user/dashboard", icon: UserRound }] }];
+const memberNav: Nav = [
+  { entries: [{ name: "Overview", href: "/user/dashboard", icon: LayoutDashboard }] },
+  {
+    name: "Your work",
+    entries: [
+      { name: "My papers", href: "/user/dashboard/papers", icon: FileText },
+      { name: "My blog posts", href: "/user/dashboard/blog", icon: PenLine },
+    ],
+  },
+  {
+    name: "You",
+    entries: [
+      { name: "My profile", href: "/user/dashboard/profile", icon: UserRound },
+      { name: "Account", href: "/user/dashboard/account", icon: KeyRound },
+    ],
+  },
+];
 
 const roleName: Record<Role, string> = { user: "Member", admin: "Admin", superAdmin: "Super admin" };
 
@@ -100,15 +144,15 @@ const Brand = () => (
 const row = "flex min-h-11 w-full items-center gap-3 border-l-[3px] px-5 text-[0.9688rem] transition-colors duration-200";
 
 function Sidebar({ user, pathname }: { user: ShellUser; pathname: string }) {
-  const nav = user.role === "user" ? memberNav : adminNav;
+  const nav = user.role === "user" ? memberNav : adminNav(user.role);
   const home = nav[0].entries[0].href;
-  const account = user.role === "user" ? "/user/dashboard" : "/admin/dashboard/account";
+  const account = `${home}/account`;
   return (
     <div className="flex h-full flex-col overflow-y-auto text-white">
       <div className="px-5 pb-6 pt-5">
         <Brand />
       </div>
-      <nav aria-label="Dashboard" className="flex-1 space-y-6">
+      <nav aria-label="Dashboard" className="flex-1 space-y-5">
         {nav.map((group, index) => (
           <div key={index}>
             {group.name && <p className="mb-1.5 px-[1.4375rem] text-[0.875rem] text-white/65">{group.name}</p>}
@@ -137,7 +181,7 @@ function Sidebar({ user, pathname }: { user: ShellUser; pathname: string }) {
           </div>
         ))}
       </nav>
-      <div className="mt-8 border-t border-white/15 pb-3 pt-3">
+      <div className="mt-6 border-t border-white/15 pb-3 pt-3">
         <a href="/" target="_blank" className={cn(row, "border-transparent text-white/80 hover:bg-white/[0.06] hover:text-white")}>
           <ExternalLink aria-hidden className="size-[1.1875rem]" strokeWidth={1.75} />
           View website

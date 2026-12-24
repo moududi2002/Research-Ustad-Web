@@ -1,3 +1,5 @@
+import type { PaperType } from "../types";
+
 export interface AdminMember {
   id: string;
   name: string;
@@ -130,7 +132,67 @@ export interface EventInput {
 export interface Category {
   id: string;
   name: string;
-  courses: number;
+  /** How many courses or posts are in it. */
+  count: number;
+}
+
+export type Approval = "approved" | "pending" | "rejected";
+
+export interface AdminPaper {
+  id: string;
+  title: string;
+  year: number;
+  venue: string;
+  type: PaperType;
+  ongoing: boolean;
+  state: Approval;
+  /** Who added it. */
+  by: string;
+  authors: string[];
+}
+
+export interface PaperInput {
+  title: string;
+  year: string;
+  type: PaperType;
+  ongoing: boolean;
+  venue: string;
+  link: string;
+  rank: string;
+  abstract: string;
+  keywords: string[];
+  researchArea: string;
+  volume: string;
+  impactFactor: string;
+  citations: string;
+  funding: string;
+  authors: AuthorInput[];
+}
+
+export interface AuthorInput {
+  /** Only tells the rows of the form apart. */
+  id: string;
+  name: string;
+  memberId?: string;
+  role: string;
+}
+
+export interface AdminPost {
+  id: string;
+  title: string;
+  image: string;
+  category: string;
+  date?: string;
+  by: string;
+  state: Approval;
+}
+
+export interface PostInput {
+  title: string;
+  category: string;
+  imageUrl: string;
+  date: string;
+  content: string;
 }
 
 export interface Waiting {
