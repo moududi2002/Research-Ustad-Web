@@ -32,6 +32,7 @@ const columns: { title: string; links: NavLink[] }[] = [
       { name: "Team", href: "/team-members" },
       { name: "Blog", href: "/blog" },
       { name: "Contact", href: "/contact" },
+      { name: "Sitemap", href: "/site-map" },
       { name: "Log in", href: "/login" },
     ],
   },

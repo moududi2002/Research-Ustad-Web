@@ -131,6 +131,12 @@ export const pages = {
     heading: "Privacy Policy",
     film: "shield",
   },
+  "/site-map": {
+    title: "Sitemap",
+    description: "Every page of the Research Ustad website in one place: research papers by year, people, courses, events, articles, services and policies.",
+    heading: "Sitemap",
+    film: "compass",
+  },
 } satisfies Record<string, PageInfo>;
 
 export type PagePath = keyof typeof pages;
