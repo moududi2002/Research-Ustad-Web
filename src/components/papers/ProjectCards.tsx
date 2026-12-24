@@ -17,7 +17,7 @@ export default function ProjectCards({ papers }: { papers: Paper[] }) {
         return (
           <li key={paper.id} className={cn(wide && "md:col-span-2")}>
             <Link
-              href={`/paper/${paper.id}`}
+              href={`/paper/${paper.slug}`}
               className={cn("group flex h-full flex-col bg-ru-mist", wide && "md:grid md:grid-cols-2")}
             >
               <span className={cn("relative block overflow-hidden bg-ru-navy", wide ? "aspect-[16/9] md:aspect-auto md:min-h-[21rem]" : "aspect-[16/8]")}>

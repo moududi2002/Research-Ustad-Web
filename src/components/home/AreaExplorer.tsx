@@ -15,7 +15,7 @@ export interface Area {
   topics: string[];
   /** All published papers in this field; `papers` holds the newest three. */
   total: number;
-  papers: { id: string; title: string; venue: string; year: number }[];
+  papers: { id: string; slug: string; title: string; venue: string; year: number }[];
 }
 
 /** Six fields as tabs around one stage: choosing a field changes the film, the text and the papers. */
@@ -105,7 +105,7 @@ export default function AreaExplorer({ areas }: { areas: Area[] }) {
             <ul className="grid gap-x-8 gap-y-7 md:grid-cols-3 lg:col-span-8">
               {area.papers.map((paper) => (
                 <li key={paper.id}>
-                  <Link href={`/paper/${paper.id}`} className="group block">
+                  <Link href={`/paper/${paper.slug}`} className="group block">
                     <span className="block text-[0.875rem] text-ru-gold">
                       {[paper.venue, paper.year].filter(Boolean).join(", ")}
                     </span>

@@ -25,7 +25,7 @@ export default function PaperRow({ paper, compact = false }: { paper: Paper; com
       </p>
       <div className={compact ? undefined : "lg:col-span-6"}>
         <h3 className="ru-h3 text-ru-navy">
-          <Link href={`/paper/${paper.id}`} className="ru-hoverline">
+          <Link href={`/paper/${paper.slug}`} className="ru-hoverline">
             {paper.title}
           </Link>
         </h3>

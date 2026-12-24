@@ -151,7 +151,7 @@ export default async function MemberPage({ params }: Props) {
               )}
             </dl>
             <div className="[container-type:inline-size] lg:col-span-7">
-              <PaperStacks papers={published.map(({ id, title, year, venue, type }) => ({ id, title, year, venue, type }))} />
+              <PaperStacks papers={published.map(({ id, slug, title, year, venue, type }) => ({ id, slug, title, year, venue, type }))} />
             </div>
           </Wrap>
         </section>

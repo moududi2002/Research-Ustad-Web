@@ -8,6 +8,8 @@ export interface PaperAuthor {
 
 export interface Paper {
   id: string;
+  /** Main words of the title and a code: the address of the paper's page. */
+  slug: string;
   title: string;
   year: number;
   venue: string;

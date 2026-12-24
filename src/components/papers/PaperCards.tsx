@@ -11,7 +11,7 @@ export default function PaperCards({ papers, className }: { papers: Paper[]; cla
     <ul className={cn("grid gap-4 sm:grid-cols-2", papers.length === 3 ? "lg:grid-cols-3" : "xl:grid-cols-4", className)}>
       {papers.map((paper) => (
         <li key={paper.id}>
-          <Link href={`/paper/${paper.id}`} className="group flex h-full flex-col bg-white">
+          <Link href={`/paper/${paper.slug}`} className="group flex h-full flex-col bg-white">
             <span className="relative block aspect-[16/8] overflow-hidden bg-ru-navy">
               <HoverFilm film={films[paper.id]} />
             </span>

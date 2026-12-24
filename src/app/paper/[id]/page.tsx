@@ -10,7 +10,7 @@ import { researchAreas } from "@/lib/researchAreas";
 import { ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { Fragment } from "react";
 
 type Props = { params: Promise<{ id: string }> };
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: paper.title,
     description:
       paper.abstract.slice(0, 180) || `${paperTypeName[paper.type]} by ${authors.slice(0, 4).join(", ")}, ${paper.year}.`,
-    alternates: { canonical: `/paper/${id}` },
+    alternates: { canonical: `/paper/${paper.slug}` },
     // Read by Google Scholar and reference managers
     other: {
       citation_title: paper.title,
@@ -40,6 +40,8 @@ export default async function PaperPage({ params }: Props) {
   const { id } = await params;
   const paper = await getPaper(id);
   if (!paper) notFound();
+  // Addresses with the full id, or with an earlier title, lead to the one address
+  if (paper.slug !== id) permanentRedirect(`/paper/${paper.slug}`);
 
   const published = paper.status === "published";
   const authorPaths = await Promise.all(paper.authors.map((author) => (author.memberId ? memberPath(author.memberId) : "")));
@@ -60,7 +62,7 @@ export default async function PaperPage({ params }: Props) {
     datePublished: paper.year ? String(paper.year) : undefined,
     isPartOf: paper.venue ? { "@type": "Periodical", name: paper.venue } : undefined,
     sameAs: paper.link,
-    url: `${SITE_URL}/paper/${paper.id}`,
+    url: `${SITE_URL}/paper/${paper.slug}`,
   };
 
   return (

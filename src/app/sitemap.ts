@@ -20,7 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
   return [
     ...pages,
-    ...papers.map((item) => `/paper/${item.id}`),
+    ...papers.map((item) => `/paper/${item.slug}`),
     ...members.map((item) => `/team-members/${item.slug}`),
     ...courses.map((item) => `/course/${item.id}`),
     ...events.map((item) => `/event/${item.id}`),

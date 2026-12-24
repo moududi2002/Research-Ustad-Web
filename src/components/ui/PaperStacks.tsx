@@ -6,7 +6,7 @@ import { paperTypeName, plural } from "@/lib/format";
 import Link from "next/link";
 import { useMemo, useState, type CSSProperties } from "react";
 
-export type StackPaper = Pick<Paper, "id" | "title" | "year" | "venue" | "type">;
+export type StackPaper = Pick<Paper, "id" | "slug" | "title" | "year" | "venue" | "type">;
 
 const sheetColor: Record<Paper["type"], string> = {
   journal: "bg-ru-gold",
@@ -69,7 +69,7 @@ export default function PaperStacks({ papers }: { papers: StackPaper[] }) {
             {sheets.map((paper, index) => (
               <Link
                 key={paper.id}
-                href={`/paper/${paper.id}`}
+                href={`/paper/${paper.slug}`}
                 tabIndex={-1}
                 prefetch={false}
                 onMouseEnter={() => setActive(paper)}

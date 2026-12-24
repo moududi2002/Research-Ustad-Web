@@ -20,7 +20,7 @@ export default function Publications({ papers, ongoing }: { papers: Paper[]; ong
           {/* The figure stays in view while the list beside it scrolls */}
           <div className="lg:col-span-5">
             <div className="ru-dark bg-ru-navy-deep p-6 pb-4 pt-8 text-white [container-type:inline-size] sm:p-10 sm:pb-6 lg:sticky lg:top-28 lg:p-8 lg:pb-4 xl:p-10 xl:pb-6">
-              <PaperStacks papers={papers.map(({ id, title, year, venue, type }) => ({ id, title, year, venue, type }))} />
+              <PaperStacks papers={papers.map(({ id, slug, title, year, venue, type }) => ({ id, slug, title, year, venue, type }))} />
             </div>
           </div>
           <div className="min-w-0 lg:col-span-7">
@@ -52,7 +52,7 @@ export default function Publications({ papers, ongoing }: { papers: Paper[]; ong
               <ul className="grow divide-y divide-ru-line">
                 {ongoing.slice(0, 5).map((paper) => (
                   <li key={paper.id}>
-                    <Link href={`/paper/${paper.id}`} className="group block py-5">
+                    <Link href={`/paper/${paper.slug}`} className="group block py-5">
                       <span className="ru-hoverline text-[1.0625rem] font-medium leading-snug text-ru-navy">{paper.title}</span>
                     </Link>
                   </li>

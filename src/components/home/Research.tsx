@@ -11,7 +11,7 @@ export default function Research({ papers }: { papers: Paper[] }) {
       key,
       topics: [...topics],
       total: inArea.length,
-      papers: inArea.slice(0, 3).map(({ id, title, venue, year }) => ({ id, title, venue, year })),
+      papers: inArea.slice(0, 3).map(({ id, slug, title, venue, year }) => ({ id, slug, title, venue, year })),
     };
   });
 

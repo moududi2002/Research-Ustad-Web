@@ -11,7 +11,7 @@ import { API_URL } from "./config";
 import { clean, cleanLines, formatFee } from "./format";
 import { safeHtml, textOf } from "./html";
 import { fieldsOf } from "./researchAreas";
-import { slugOf } from "./slug";
+import { paperCode, paperSlug, slugOf } from "./slug";
 import type {
   Course,
   CourseDetail,
@@ -100,6 +100,7 @@ const toPaper = (paper: any): Paper => {
   const rank = clean(paper.journalRank).toUpperCase();
   return {
     id: String(paper._id),
+    slug: paperSlug(clean(paper.title), String(paper._id)),
     title: clean(paper.title) || "Untitled paper",
     year: Number(paper.year) || 0,
     venue,
@@ -133,8 +134,17 @@ export const getAllPapers = cache(async (): Promise<Paper[]> =>
   (await readList("/paper/public")).map(toPaper).sort(byYear)
 );
 
-export const getPaper = cache(async (id: string): Promise<PaperDetail | null> => {
-  if (!validId(id)) return null;
+/** Takes the address of a paper or, for links made before titles were used, its id. */
+export const getPaper = cache(async (key: string): Promise<PaperDetail | null> => {
+  let id: string | undefined = /^[0-9a-f]{24}$/i.test(key) ? key : undefined;
+  const code = id ? undefined : paperCode(key);
+  if (code) {
+    const papers = await getAllPapers();
+    // Without the list a code cannot be looked up: that is an outage, not a missing paper
+    if (papers.length === 0) throw new Error("The paper list could not be loaded");
+    id = (papers.find((item) => item.slug === key) ?? papers.find((item) => item.id.endsWith(code)))?.id;
+  }
+  if (!id) return null;
   const paper = await readOne(`/paper/public/${id}`);
   if (!paper?._id) return null;
   return {
