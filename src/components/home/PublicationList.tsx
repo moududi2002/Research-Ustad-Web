@@ -40,7 +40,7 @@ export default function PublicationList({ lists }: { lists: Record<"all" | "jour
 
       <ol key={filter} className="ru-pop mt-4 border-t-2 border-ru-navy">
         {lists[filter].map((paper) => (
-          <PaperRow key={paper.id} paper={paper} />
+          <PaperRow key={paper.id} paper={paper} compact />
         ))}
       </ol>
     </div>

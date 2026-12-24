@@ -5,12 +5,17 @@ import { ButtonLink, Wrap } from "@/components/ui/primitives";
 export default function Hero() {
   return (
     <section className="ru-dark relative overflow-hidden bg-ru-navy text-white">
-      <HeroFilm film="home" tall="home-tall" className="inset-0 object-cover object-bottom lg:object-[72%_50%]" />
+      <HeroFilm
+        film="home"
+        tall="home-tall"
+        className="inset-0 object-cover object-bottom lg:object-[54%_50%] xl:object-[72%_50%]"
+        buttonClassName="bottom-16 lg:bottom-[5.5rem]"
+      />
       <div
         aria-hidden
         className="absolute inset-0 bg-linear-to-b from-ru-navy via-ru-navy/70 via-40% to-transparent to-60% lg:bg-linear-to-r lg:from-ru-navy lg:via-ru-navy/75 lg:via-35% lg:to-transparent lg:to-65%"
       />
-      <Wrap className="relative flex items-start pb-[max(25rem,74vw)] pt-12 sm:pt-16 lg:min-h-[max(38rem,calc(100svh-7.25rem))] lg:items-center lg:py-20">
+      <Wrap className="relative flex items-start pb-[max(28rem,80vw)] pt-12 sm:pt-16 lg:min-h-[max(38rem,calc(100svh-7.25rem))] lg:items-center lg:pb-32 lg:pt-16">
         <div>
           <h1 className="ru-h1">
             <span className="block whitespace-nowrap">Empowering Minds.</span>

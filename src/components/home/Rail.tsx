@@ -35,7 +35,7 @@ export default function Rail({
     track.current?.scrollBy({ left: direction * track.current.clientWidth * 0.8, behavior: "smooth" });
 
   const arrow =
-    "grid size-12 cursor-pointer place-items-center rounded-full border border-ru-navy text-ru-navy transition-colors hover:bg-ru-navy hover:text-white disabled:cursor-default disabled:border-ru-line disabled:bg-transparent disabled:text-[#9aa3b5]";
+    "grid size-12 cursor-pointer place-items-center rounded-full border border-white/60 text-white transition-colors hover:border-ru-gold hover:bg-ru-gold hover:text-ru-navy-deep disabled:cursor-default disabled:border-white/20 disabled:bg-transparent disabled:text-white/35";
 
   return (
     <div>
@@ -59,7 +59,7 @@ export default function Rail({
         onScroll={measure}
         tabIndex={0}
         aria-label={label}
-        className="ru-rail -mx-5 mt-7 flex snap-x snap-mandatory scroll-px-5 gap-5 overflow-x-auto px-5 pb-2 sm:mx-0 sm:scroll-px-0 sm:gap-7 sm:px-0"
+        className="ru-rail -mx-5 mt-9 flex snap-x snap-mandatory scroll-px-5 gap-5 overflow-x-auto px-5 pb-2 sm:-mx-8 sm:scroll-px-8 sm:gap-7 sm:px-8 lg:mx-0 lg:mr-[min(-3rem,calc((1360px-100vw)/2-3rem))] lg:scroll-px-0 lg:px-0 lg:pr-12"
       >
         {children}
       </ul>

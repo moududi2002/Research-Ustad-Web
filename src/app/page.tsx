@@ -61,9 +61,9 @@ export default async function HomePage() {
           people: members.length,
         }}
       />
-      <Research papers={papers} ongoing={ongoing} />
+      <Research papers={papers} />
+      <Publications papers={papers} ongoing={ongoing} />
       <People members={members} />
-      <Publications papers={papers} />
       <Academy courses={courses} />
       <Community achievements={achievements} conferences={conferences} events={openEvents} posts={posts} />
       <Join />

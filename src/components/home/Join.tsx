@@ -1,6 +1,6 @@
-import { contact } from "@/lib/site";
-import { Wrap } from "@/components/ui/primitives";
 import ContactForm from "@/components/ui/ContactForm";
+import HeroFilm from "@/components/ui/HeroFilm";
+import { contact } from "@/lib/site";
 
 export default function Join() {
   const details = [
@@ -10,19 +10,25 @@ export default function Join() {
     { label: "Location", value: contact.location },
   ];
   return (
-    <section id="contact" className="py-20 lg:py-32">
-      <Wrap className="grid gap-x-16 gap-y-12 lg:grid-cols-12">
-        <div className="lg:col-span-5">
-          <h2 className="ru-h2 text-ru-navy">Join the Research Community</h2>
-          <p className="ru-lead mt-6 max-w-[30rem] text-ru-muted">
+    <section id="contact" className="grid lg:grid-cols-2">
+      <div className="ru-dark relative overflow-hidden bg-ru-navy px-5 pb-72 pt-16 text-white sm:px-8 lg:pb-80 lg:pl-[max(3rem,calc((100vw-1360px)/2+3rem))] lg:pr-14 lg:pt-24">
+        <HeroFilm
+          film="plane"
+          lazy
+          className="ru-film inset-x-0 bottom-0 h-72 object-cover object-right [mask-image:linear-gradient(to_bottom,transparent,#000_22%)] lg:h-80"
+          buttonClassName="bottom-5 lg:bottom-6"
+        />
+        <div className="relative">
+          <h2 className="ru-h2">Join the Research Community</h2>
+          <p className="ru-lead mt-5 max-w-[32rem] text-white/85">
             Connect, collaborate and contribute to meaningful research. Students,
             researchers, mentors and institutions are all welcome to write to us.
           </p>
-          <dl className="mt-10 border-t border-ru-line">
+          <dl className="mt-8 max-w-[32rem] border-t border-white/20">
             {details.map((item) => (
-              <div key={item.label} className="grid grid-cols-[7rem_1fr] border-b border-ru-line py-3.5">
-                <dt className="text-ru-muted">{item.label}</dt>
-                <dd className="font-medium text-ru-navy">
+              <div key={item.label} className="grid grid-cols-[6.5rem_1fr] border-b border-white/20 py-3">
+                <dt className="text-white/75">{item.label}</dt>
+                <dd className="font-medium">
                   {item.href ? (
                     <a
                       href={item.href}
@@ -38,12 +44,14 @@ export default function Join() {
               </div>
             ))}
           </dl>
+        </div>
+      </div>
+      <div className="flex items-center bg-ru-mist px-5 py-16 sm:px-8 lg:py-24 lg:pl-14 lg:pr-[max(3rem,calc((100vw-1360px)/2+3rem))]">
+        <div className="w-full">
+          <ContactForm />
           <p className="mt-6 text-[0.9375rem] text-ru-muted">Our team typically responds within 24 hours.</p>
         </div>
-        <div className="lg:col-span-7">
-          <ContactForm className="border-t-[3px] border-ru-gold bg-ru-mist p-6 sm:p-10" />
-        </div>
-      </Wrap>
+      </div>
     </section>
   );
 }

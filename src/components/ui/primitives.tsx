@@ -73,6 +73,33 @@ export function Section({
   );
 }
 
+/** Section heading with its "see all" link on the same line. */
+export function Heading({
+  children,
+  text,
+  link,
+  light = false,
+}: {
+  children: ReactNode;
+  text?: ReactNode;
+  link?: { name: string; href: string };
+  light?: boolean;
+}) {
+  return (
+    <div className="flex flex-col gap-x-12 gap-y-5 lg:flex-row lg:items-end lg:justify-between">
+      <div>
+        <h2 className={cn("ru-h2 max-w-[24ch]", light ? "text-white" : "text-ru-navy")}>{children}</h2>
+        {text && <p className={cn("mt-4 max-w-[38rem]", light ? "text-white/80" : "text-ru-muted")}>{text}</p>}
+      </div>
+      {link && (
+        <MoreLink href={link.href} className={cn("shrink-0", light ? "text-white" : "text-ru-navy")}>
+          {link.name}
+        </MoreLink>
+      )}
+    </div>
+  );
+}
+
 type ButtonTone = "navy" | "gold" | "light" | "outline" | "outline-light";
 
 const buttonTones: Record<ButtonTone, string> = {

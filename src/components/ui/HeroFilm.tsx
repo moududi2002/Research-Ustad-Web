@@ -7,23 +7,27 @@ import { useEffect, useRef, useState } from "react";
 /** Each name is a film in /public/film: <name>.av1.mp4, <name>.mp4 and a still, <name>.webp. */
 export type Film =
   | "home" | "home-tall" | "stacks" | "flask" | "globe" | "trophy" | "people" | "tree"
-  | "book" | "bulb" | "speech" | "calendar" | "pen" | "plane" | "shield" | "flock";
+  | "book" | "bulb" | "speech" | "calendar" | "pen" | "plane" | "shield" | "flock" | "stairs"
+  | "field-ai" | "field-health" | "field-security" | "field-climate" | "field-social" | "field-data";
 
 const NARROW = "(max-width: 1023px)";
 
 /**
- * A silent, looping film behind a page title. The still is in the page from
+ * A silent, looping film, behind a page title or beside a section. The still is in the page from
  * the start; the film is fetched only when it is on screen, and not at all for
  * visitors who ask for less motion or are saving data. `tall` is shown on phones and tablets.
  */
 export default function HeroFilm({
   film,
   tall,
+  lazy = false,
   className,
   buttonClassName,
 }: {
   film: Film;
   tall?: Film;
+  /** For films further down the page: the still waits until it is near the screen. */
+  lazy?: boolean;
   className?: string;
   buttonClassName?: string;
 }) {
@@ -68,7 +72,8 @@ export default function HeroFilm({
           <img
             src={`/film/${film}.webp`}
             alt=""
-            fetchPriority="high"
+            loading={lazy ? "lazy" : "eager"}
+            fetchPriority={lazy ? "auto" : "high"}
             className="absolute inset-0 size-full [object-fit:inherit] [object-position:inherit]"
           />
         </picture>

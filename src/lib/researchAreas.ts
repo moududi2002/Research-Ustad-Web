@@ -3,6 +3,7 @@
 export const researchAreas = [
   {
     key: "ai",
+    film: "field-ai",
     name: "AI & Machine Learning",
     description: "Applied ML, deep learning, and responsible AI for real-world research problems.",
     topics: ["Computer vision", "NLP", "LLMs"],
@@ -10,6 +11,7 @@ export const researchAreas = [
   },
   {
     key: "health",
+    film: "field-health",
     name: "Health & Life Sciences",
     description: "Interdisciplinary research in public health, bioinformatics, and clinical data.",
     topics: ["Public health", "Bioinformatics", "Epidemiology"],
@@ -17,6 +19,7 @@ export const researchAreas = [
   },
   {
     key: "security",
+    film: "field-security",
     name: "Cybersecurity",
     description: "Threat modeling, secure systems, and privacy-preserving computation.",
     topics: ["Network security", "Cryptography", "Privacy"],
@@ -24,6 +27,7 @@ export const researchAreas = [
   },
   {
     key: "climate",
+    film: "field-climate",
     name: "Climate & Sustainability",
     description: "Environmental data science and sustainable development research.",
     topics: ["Climate data", "Renewables", "Policy"],
@@ -31,6 +35,7 @@ export const researchAreas = [
   },
   {
     key: "social",
+    film: "field-social",
     name: "Social Sciences",
     description: "Quantitative and qualitative research on society, behavior, and policy.",
     topics: ["Behavior", "Development", "Education"],
@@ -38,12 +43,13 @@ export const researchAreas = [
   },
   {
     key: "data",
+    film: "field-data",
     name: "Data Science",
     description: "Statistical modeling, visualization, and reproducible research pipelines.",
     topics: ["Statistics", "Visualization", "Reproducibility"],
     match: /data (science|analy|mining|driven)|big data|predict|statistic|regression|forecast/i,
   },
-];
+] as const;
 
 export const fieldsOf = (text: string) =>
   researchAreas.filter((area) => area.match.test(text)).map((area) => area.key);

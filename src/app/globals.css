@@ -324,6 +324,11 @@
     }
   }
 
+  /* A film that floats in its section: every edge fades */
+  .ru-film-float {
+    mask-image: radial-gradient(ellipse 62% 64% at 50% 50%, #000 62%, transparent 100%);
+  }
+
   .ru-dialog::backdrop {
     background: rgb(7 31 68 / 0.62);
   }
