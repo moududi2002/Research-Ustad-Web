@@ -10,6 +10,7 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <ProgrammePage
+      film="globe"
       title="Higher Study"
       lead="Resources and guidance for international education and scholarship opportunities."
       topics={[

@@ -14,15 +14,14 @@ export default function ServicesPage() {
   return (
     <>
       <PageHeader
+        film="pen"
         crumbs={[{ name: "Services" }]}
         title="Research & Academic Services"
         lead="Guidance for your research, thesis, academic projects and journal publications. Our mentors help you do the work well; the work stays yours."
         aside={
-          <div className="lg:text-right">
-            <ButtonLink href="#inquiry" tone="light">
-              Send an inquiry
-            </ButtonLink>
-          </div>
+          <ButtonLink href="#inquiry" tone="gold">
+            Send an inquiry
+          </ButtonLink>
         }
       />
       <Wrap className="py-14 lg:py-20">
@@ -32,7 +31,7 @@ export default function ServicesPage() {
               <h2 className="ru-h3 text-ru-navy lg:col-span-4">{service.title}</h2>
               <div className="lg:col-span-5">
                 <p>{service.description}</p>
-                <a href={`#inquiry-${service.id}`} className="mt-4 inline-block py-1 text-[0.9375rem] font-semibold text-ru-rose-ink">
+                <a href={`#inquiry-${service.id}`} className="mt-4 inline-block py-1 text-[0.9375rem] font-semibold text-ru-gold-ink">
                   <span className="ru-link">Ask about this service</span>
                   <span className="sr-only">: {service.title}</span>
                 </a>
@@ -47,7 +46,7 @@ export default function ServicesPage() {
             </li>
           ))}
         </ul>
-        <p className="mt-10 max-w-[52rem] border-l-[3px] border-ru-rose bg-ru-mist px-6 py-5 text-[0.9688rem]">
+        <p className="mt-10 max-w-[52rem] border-l-[3px] border-ru-gold bg-ru-mist px-6 py-5 text-[0.9688rem]">
           A zero publication fee depends on the journal and the paper. We do not guarantee journal acceptance. Paper
           access is provided only through legal open-access sources, preprints, author-shared papers or approved
           institutional access.

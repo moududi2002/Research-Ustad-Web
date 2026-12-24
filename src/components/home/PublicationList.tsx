@@ -28,7 +28,7 @@ export default function PublicationList({ lists }: { lists: Record<"all" | "jour
               className={cn(
                 "min-h-11 cursor-pointer border-b-[3px] text-[0.9375rem] font-semibold transition-colors",
                 filter === key
-                  ? "border-ru-rose text-ru-navy"
+                  ? "border-ru-gold text-ru-navy"
                   : "border-transparent text-ru-muted hover:text-ru-navy"
               )}
             >

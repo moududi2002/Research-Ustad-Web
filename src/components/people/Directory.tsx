@@ -56,7 +56,7 @@ export default function Directory({ members }: { members: Member[] }) {
               onClick={() => setRole(item.key)}
               className={cn(
                 "min-h-11 cursor-pointer border-b-[3px] text-[0.9375rem] font-semibold transition-colors",
-                role === item.key ? "border-ru-rose text-ru-navy" : "border-transparent text-ru-muted hover:text-ru-navy"
+                role === item.key ? "border-ru-gold text-ru-navy" : "border-transparent text-ru-muted hover:text-ru-navy"
               )}
             >
               {item.many} <span className="font-normal text-ru-muted">{item.members.length}</span>

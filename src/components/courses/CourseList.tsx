@@ -33,7 +33,7 @@ export default function CourseList({ courses }: { courses: Course[] }) {
               onClick={() => setCategory(name)}
               className={cn(
                 "min-h-11 cursor-pointer border-b-[3px] text-[0.9375rem] font-semibold transition-colors first-letter:uppercase",
-                category === name ? "border-ru-rose text-ru-navy" : "border-transparent text-ru-muted hover:text-ru-navy"
+                category === name ? "border-ru-gold text-ru-navy" : "border-transparent text-ru-muted hover:text-ru-navy"
               )}
             >
               {name || "All"}
@@ -48,7 +48,7 @@ export default function CourseList({ courses }: { courses: Course[] }) {
               <Poster src={course.image} alt="" sizes="(max-width: 1024px) 92vw, 520px" className="aspect-[3/2]" />
             </Link>
             <div className="lg:col-span-7 lg:self-center">
-              <p className={cn("font-semibold", isOpen(course) ? "text-ru-rose-ink" : "text-ru-muted")}>
+              <p className={cn("font-semibold", isOpen(course) ? "text-ru-gold-ink" : "text-ru-muted")}>
                 {isOpen(course) ? "Enrolment open" : "Enrolment closed"}
               </p>
               <h2 className="mt-2 font-ru-display text-[clamp(1.45rem,1.2rem+1vw,2rem)] leading-tight tracking-[-0.02em] text-ru-navy">

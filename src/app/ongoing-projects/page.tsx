@@ -14,6 +14,7 @@ export default async function OngoingProjectsPage() {
   return (
     <>
       <PageHeader
+        film="flask"
         crumbs={[{ name: "Research", href: "/allpapers" }, { name: "Ongoing projects" }]}
         title="Ongoing Projects"
         lead="Studies our members are working on now. They move to Publications once a journal or conference accepts them."

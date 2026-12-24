@@ -1,7 +1,7 @@
 import MemberPapers from "@/components/people/MemberPapers";
 import PaperStacks from "@/components/ui/PaperStacks";
 import Portrait from "@/components/ui/Portrait";
-import Arcs from "@/components/ui/Arcs";
+import HeroFilm from "@/components/ui/HeroFilm";
 import { Breadcrumbs, Wrap } from "@/components/ui/primitives";
 import { getMember } from "@/lib/data";
 import { formatDate, plural } from "@/lib/format";
@@ -48,7 +48,11 @@ export default async function MemberPage({ params }: Props) {
   return (
     <>
       <header className="ru-dark relative overflow-hidden bg-ru-navy text-white">
-        <Arcs className="-right-[14rem] -top-[13rem] size-[44rem] text-ru-navy-deep/55 lg:-right-[8rem] lg:-top-[17rem] lg:size-[60rem]" />
+        <HeroFilm
+          film="people"
+          className="ru-film hidden object-cover object-right opacity-25 lg:inset-y-0 lg:right-[max(0px,calc((100vw-1560px)/2))] lg:block lg:h-full lg:w-[75rem] lg:max-w-[88%]"
+          buttonClassName="hidden lg:grid"
+        />
         <Wrap className="relative pb-14 pt-8 lg:pb-20 lg:pt-10">
           <Breadcrumbs items={[{ name: "People", href: "/team-members" }, { name: member.name }]} light />
           <div className="mt-10 grid gap-x-14 gap-y-9 lg:mt-16 lg:grid-cols-12 lg:items-end">
@@ -59,7 +63,7 @@ export default async function MemberPage({ params }: Props) {
               className="w-[60%] max-w-[18rem] lg:col-span-3 lg:w-full lg:max-w-none"
             />
             <div className="lg:col-span-9">
-              <p className="font-semibold text-ru-rose">{roleOf(member)}</p>
+              <p className="font-semibold text-ru-gold">{roleOf(member)}</p>
               <h1 className="ru-h1 mt-2">{member.name}</h1>
               {job && <p className="ru-lead mt-5 max-w-[44rem] text-white/85">{job}</p>}
               {member.degree && <p className="mt-2 max-w-[44rem] text-white/70">{member.degree}</p>}

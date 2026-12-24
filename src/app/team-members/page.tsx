@@ -14,6 +14,7 @@ export default async function TeamPage() {
   return (
     <>
       <PageHeader
+        film="people"
         crumbs={[{ name: "People" }]}
         title="Our People"
         lead="Academic leaders, advisors, mentors and emerging researchers, working from institutions in Bangladesh and abroad."

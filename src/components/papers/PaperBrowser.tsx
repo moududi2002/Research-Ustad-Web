@@ -128,7 +128,7 @@ export default function PaperBrowser({
           {filtered && <span className="font-normal text-ru-muted"> of {papers.length}</span>}
         </p>
         {filtered && (
-          <button type="button" onClick={() => update(blank)} className="ru-link cursor-pointer text-[0.9375rem] font-semibold text-ru-rose-ink">
+          <button type="button" onClick={() => update(blank)} className="ru-link cursor-pointer text-[0.9375rem] font-semibold text-ru-gold-ink">
             Clear filters
           </button>
         )}

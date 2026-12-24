@@ -32,7 +32,7 @@ export default function ReturnAndRefundPolicyPage() {
       path="/return-and-refund-policy"
       sections={sections}
     >
-      <div className="mb-10 border-l-[3px] border-ru-rose bg-ru-mist px-6 py-5">
+      <div className="mb-10 border-l-[3px] border-ru-gold bg-ru-mist px-6 py-5">
         <strong>Scope of this policy:</strong> This policy applies only to
         paid courses offered by Research Ustad. It does not automatically
         apply to research services, consulting, customized projects,

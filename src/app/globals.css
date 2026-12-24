@@ -21,20 +21,21 @@
 }
 
 @theme inline {
-  /* Brand */
-  --color-ru-navy: #333456;
-  --color-ru-navy-deep: #262744;
-  --color-ru-blue: #3a5a78;
-  --color-ru-rose: #c99589;      /* decoration, and text on navy */
-  --color-ru-rose-ink: #8f5347;  /* the same hue, dark enough for text on white */
-  --color-ru-rose-wash: #f7eeeb;
+  /* Brand: the blue is the exact opposite of the logo's gold; the logo keeps its own navy */
+  --color-ru-logo: #333456;
+  --color-ru-navy: #0b2f63;
+  --color-ru-navy-deep: #071f44;
+  --color-ru-blue: #1d5c9e;
+  --color-ru-gold: #d9a441;      /* decoration, and text on navy */
+  --color-ru-gold-ink: #85600f;  /* the same hue, dark enough for text on white */
+  --color-ru-gold-wash: #fbf4e4;
 
   /* Surfaces, text, rules */
-  --color-ru-mist: #f5f8fb;
-  --color-ru-sky: #a9bfd3;       /* conference papers in the figure, on navy */
-  --color-ru-ink: #24253f;
-  --color-ru-muted: #59617a;
-  --color-ru-line: #d8dfe8;
+  --color-ru-mist: #f3f7fd;
+  --color-ru-sky: #a9c7ea;       /* conference papers in the figure, on navy */
+  --color-ru-ink: #12213b;
+  --color-ru-muted: #51607a;
+  --color-ru-line: #d3deec;
 
   /* Type */
   --font-ru-display: var(--font-ru-baskerville), "Baskerville Ext", Georgia, serif;
@@ -52,7 +53,7 @@
     font-family: var(--font-ru-manrope), "Manrope Ext", ui-sans-serif, system-ui, sans-serif;
     font-size: 1.0625rem;
     line-height: 1.7;
-    color: #24253f;
+    color: #12213b;
     background: #ffffff;
     -webkit-font-smoothing: antialiased;
   }
@@ -63,11 +64,11 @@
     text-wrap: pretty;
   }
   ::selection {
-    background: #c99589;
-    color: #262744;
+    background: #d9a441;
+    color: #071f44;
   }
   :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-    outline: 2px solid #8f5347;
+    outline: 2px solid #85600f;
     outline-offset: 3px;
   }
   .ru-dark :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
@@ -138,7 +139,7 @@
     background-position: 100% 100%;
   }
   .ru-hoverline {
-    background-image: linear-gradient(#c99589, #c99589);
+    background-image: linear-gradient(#d9a441, #d9a441);
     background-repeat: no-repeat;
     background-position: 0 94%;
     background-size: 0% 2px;
@@ -154,7 +155,7 @@
   .ru-field {
     width: 100%;
     border: 0;
-    border-bottom: 1px solid #8a90a6;
+    border-bottom: 1px solid #7f8fa9;
     background: transparent;
     padding: 0.7rem 0;
     font-size: 1rem;
@@ -163,35 +164,35 @@
     transition: border-color 0.2s, box-shadow 0.2s;
   }
   .ru-field::placeholder {
-    color: #6b7288;
+    color: #64718a;
   }
   .ru-field:focus {
     outline: none;
-    border-color: #333456;
-    box-shadow: 0 1px 0 0 #333456;
+    border-color: #0b2f63;
+    box-shadow: 0 1px 0 0 #0b2f63;
   }
 
   .ru-field-box {
     width: 100%;
     min-height: 3rem;
-    border: 1px solid #8a90a6;
+    border: 1px solid #7f8fa9;
     background: #ffffff;
     padding: 0.65rem 0.9rem;
     font-size: 1rem;
-    color: #24253f;
+    color: #12213b;
     border-radius: 0;
   }
   .ru-field-box::placeholder {
-    color: #6b7288;
+    color: #64718a;
   }
   .ru-field-box:focus {
-    outline: 2px solid #333456;
+    outline: 2px solid #0b2f63;
     outline-offset: -1px;
   }
   select.ru-field-box {
     appearance: none;
     padding-right: 2.5rem;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23333456' stroke-width='1.75'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%230b2f63' stroke-width='1.75'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 0.85rem center;
   }
@@ -208,14 +209,14 @@
     font-size: clamp(1.35rem, 1.2rem + 0.6vw, 1.7rem);
     line-height: 1.35;
     letter-spacing: -0.015em;
-    color: #333456;
+    color: #0b2f63;
     margin: 2.75rem 0 0.9rem;
   }
   .ru-prose :is(h3, h4, h5, h6) {
     font-size: 1.125rem;
     font-weight: 700;
     line-height: 1.45;
-    color: #333456;
+    color: #0b2f63;
     margin: 2rem 0 0.6rem;
   }
   .ru-prose p {
@@ -236,29 +237,29 @@
     padding-left: 0.3rem;
   }
   .ru-prose li::marker {
-    color: #8f5347;
+    color: #85600f;
   }
   .ru-prose li > p {
     margin: 0;
   }
   .ru-prose a {
-    color: #8f5347;
+    color: #85600f;
     text-decoration: underline;
     text-underline-offset: 3px;
   }
   .ru-prose a:hover {
-    color: #333456;
+    color: #0b2f63;
   }
   .ru-prose strong {
     font-weight: 700;
-    color: #333456;
+    color: #0b2f63;
   }
   .ru-prose :is(h1, h2, h3, h4, h5, h6) strong {
     font-weight: inherit;
   }
   .ru-prose blockquote {
     margin: 1.75rem 0;
-    border-left: 3px solid #c99589;
+    border-left: 3px solid #d9a441;
     padding: 0.2rem 0 0.2rem 1.4rem;
   }
   .ru-prose blockquote > :last-child {
@@ -279,19 +280,19 @@
     font-size: 0.9688rem;
   }
   .ru-prose :is(th, td) {
-    border-bottom: 1px solid #d8dfe8;
+    border-bottom: 1px solid #d3deec;
     padding: 0.7rem 1rem 0.7rem 0;
     text-align: left;
     vertical-align: top;
   }
   .ru-prose th {
-    border-bottom: 2px solid #333456;
-    color: #333456;
+    border-bottom: 2px solid #0b2f63;
+    color: #0b2f63;
   }
   .ru-prose pre {
     margin: 1.75rem 0;
     overflow-x: auto;
-    background: #f5f8fb;
+    background: #f3f7fd;
     padding: 1.1rem 1.25rem;
     font-size: 0.9rem;
   }
@@ -313,8 +314,18 @@
     display: none;
   }
 
+  /* Films behind page titles: edges melt into the blue around them */
+  .ru-film {
+    mask-image: linear-gradient(to bottom, transparent, #000 22%);
+  }
+  @media (min-width: 64rem) {
+    .ru-film {
+      mask-image: linear-gradient(to right, transparent, #000 34%, #000 94%, transparent);
+    }
+  }
+
   .ru-dialog::backdrop {
-    background: rgb(38 39 68 / 0.62);
+    background: rgb(7 31 68 / 0.62);
   }
 }
 

@@ -1,5 +1,5 @@
 import Portrait from "@/components/ui/Portrait";
-import { ButtonLink, MoreLink, PageHeader, Section } from "@/components/ui/primitives";
+import { MoreLink, PageHeader, Section } from "@/components/ui/primitives";
 import Reveal from "@/components/ui/Reveal";
 import { getMembers } from "@/lib/data";
 import { groupByRole, officersOf } from "@/lib/people";
@@ -90,7 +90,7 @@ function Message({
           <p className="mt-5 font-semibold text-ru-navy">{name}</p>
           <p className="text-ru-muted">{role}</p>
           {member && (
-            <p className="mt-2 text-[0.9375rem] font-semibold text-ru-rose-ink">
+            <p className="mt-2 text-[0.9375rem] font-semibold text-ru-gold-ink">
               <Link href={`/team-members/${member.id}`} className="ru-link">
                 View profile
               </Link>
@@ -99,7 +99,7 @@ function Message({
         </div>
       </div>
       <div className="lg:col-span-6">
-        <h3 className="font-semibold text-ru-rose-ink">{heading}</h3>
+        <h3 className="font-semibold text-ru-gold-ink">{heading}</h3>
         <p className="mt-4 font-ru-display text-[clamp(1.3rem,1.15rem+0.8vw,1.75rem)] leading-[1.5] tracking-[-0.015em] text-ru-navy">
           {opening}
         </p>
@@ -122,6 +122,7 @@ export default async function AboutPage() {
   return (
     <>
       <PageHeader
+        film="tree"
         crumbs={[{ name: "About" }]}
         title="A place where curiosity becomes research."
         lead="We are an interdisciplinary research organization that helps students, aspiring researchers and scholars through mentorship, academic development, collaboration and global learning opportunities."
@@ -209,7 +210,7 @@ export default async function AboutPage() {
           {journey.map((step, index) => (
             <li key={step.name} className="border-b border-white/20 py-8 sm:pr-10">
               <p className="ru-h3">
-                <span className="mr-3 text-ru-rose">{index + 1}</span>
+                <span className="mr-3 text-ru-gold">{index + 1}</span>
                 {step.name}
               </p>
               <p className="mt-3 text-white/75">{step.text}</p>
@@ -250,20 +251,6 @@ export default async function AboutPage() {
           </MoreLink>
         </Section>
       )}
-
-      <section className="ru-dark bg-ru-navy-deep py-16 text-white lg:py-24">
-        <div className="mx-auto flex max-w-[1360px] flex-col gap-8 px-5 sm:px-8 lg:flex-row lg:items-center lg:justify-between lg:px-12">
-          <h2 className="ru-h2 max-w-[22ch]">Your research journey starts with curiosity.</h2>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <ButtonLink href="/services" tone="light">
-              Explore our services
-            </ButtonLink>
-            <ButtonLink href="/contact" tone="outline-light">
-              Contact us
-            </ButtonLink>
-          </div>
-        </div>
-      </section>
     </>
   );
 }

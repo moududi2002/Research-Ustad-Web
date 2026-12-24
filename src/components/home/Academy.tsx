@@ -43,7 +43,7 @@ export default function Academy({ courses }: { courses: Course[] }) {
               />
             </Link>
             <div className="lg:col-span-4 lg:self-center">
-              {isOpen(lead) && <p className="mb-3 font-semibold text-ru-rose-ink">Enrolment open</p>}
+              {isOpen(lead) && <p className="mb-3 font-semibold text-ru-gold-ink">Enrolment open</p>}
               <h3 className="font-ru-display text-[clamp(1.5rem,1.2rem+1.2vw,2.1rem)] leading-tight tracking-[-0.02em] text-ru-navy">
                 <Link href={`/course/${lead.id}`} className="ru-hoverline">
                   {lead.title}
@@ -108,11 +108,11 @@ export default function Academy({ courses }: { courses: Course[] }) {
               <span className="ru-h3 text-ru-navy">{programme.name}</span>
               <ArrowRight
                 aria-hidden
-                className="size-5 text-ru-rose-ink transition-transform duration-300 ease-ru group-hover:translate-x-1.5"
+                className="size-5 text-ru-gold-ink transition-transform duration-300 ease-ru group-hover:translate-x-1.5"
               />
             </span>
             <span className="mt-2 text-ru-muted">{programme.description}</span>
-            <span className="mt-4 text-[0.875rem] font-semibold text-ru-rose-ink">Coming soon</span>
+            <span className="mt-4 text-[0.875rem] font-semibold text-ru-gold-ink">Coming soon</span>
           </Link>
         ))}
       </div>

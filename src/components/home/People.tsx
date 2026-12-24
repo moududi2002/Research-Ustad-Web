@@ -55,7 +55,7 @@ export default function People({ members }: { members: Member[] }) {
               <span className="mt-4 block font-semibold leading-snug text-ru-navy">
                 <span className="ru-hoverline">{member.name}</span>
               </span>
-              <span className="mt-1 block text-[0.9375rem] leading-snug text-ru-rose-ink">
+              <span className="mt-1 block text-[0.9375rem] leading-snug text-ru-gold-ink">
                 {member === second ? member.title : member.designation}
               </span>
               {member.institution && (

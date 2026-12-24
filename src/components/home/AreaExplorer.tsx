@@ -43,7 +43,7 @@ export default function AreaExplorer({ areas }: { areas: Area[] }) {
                 <Plus
                   aria-hidden
                   className={cn(
-                    "size-5 shrink-0 text-ru-rose-ink transition-transform duration-300 ease-ru",
+                    "size-5 shrink-0 text-ru-gold-ink transition-transform duration-300 ease-ru",
                     active && "rotate-45 lg:rotate-0 lg:opacity-0"
                   )}
                 />

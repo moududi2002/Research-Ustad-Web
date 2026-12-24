@@ -18,6 +18,7 @@ export default function ContactPage() {
   return (
     <>
       <PageHeader
+        film="plane"
         crumbs={[{ name: "Contact" }]}
         title="Contact"
         lead="Questions about our research, mentorship, courses or a possible collaboration? Write to us."

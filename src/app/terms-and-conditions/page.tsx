@@ -42,7 +42,7 @@ export default function TermsAndConditionsPage() {
       path="/terms-and-conditions"
       sections={sections}
     >
-      <div className="mb-10 border-l-[3px] border-ru-rose bg-ru-mist px-6 py-5">
+      <div className="mb-10 border-l-[3px] border-ru-gold bg-ru-mist px-6 py-5">
         <strong>Important:</strong> By accessing our website, registering for
         a programme, submitting an application, accepting an appointment, or
         participating in any Research Ustad activity, you acknowledge that

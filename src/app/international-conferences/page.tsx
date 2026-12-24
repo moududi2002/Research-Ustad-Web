@@ -14,6 +14,7 @@ export default async function ConferencesPage() {
   return (
     <>
       <PageHeader
+        film="globe"
         crumbs={[{ name: "Research", href: "/allpapers" }, { name: "International conferences" }]}
         title="International Conferences"
         lead="Where our members have presented their research and met the people working on the same questions."

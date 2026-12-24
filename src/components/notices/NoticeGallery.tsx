@@ -34,7 +34,7 @@ export default function NoticeGallery({ items, empty }: { items: Notice[]; empty
               {item.description && (
                 <span className="mt-2 text-[0.9688rem] leading-relaxed text-ru-muted line-clamp-3">{item.description}</span>
               )}
-              <span className="mt-3 block text-[0.9375rem] font-semibold text-ru-rose-ink">Read more</span>
+              <span className="mt-3 block text-[0.9375rem] font-semibold text-ru-gold-ink">Read more</span>
             </button>
           </li>
         ))}
@@ -49,7 +49,7 @@ export default function NoticeGallery({ items, empty }: { items: Notice[]; empty
         {open && (
           <div className={open.image ? "grid lg:grid-cols-[1.15fr_1fr]" : ""}>
             {open.image && (
-              <div className="bg-[#e9eff5] p-3 sm:p-5">
+              <div className="bg-[#e6eef8] p-3 sm:p-5">
                 <Image
                   src={open.image}
                   alt={`Poster: ${open.title}`}

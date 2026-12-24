@@ -1,6 +1,7 @@
 "use client";
 
 import { logout } from "@/lib/actions";
+import { Facebook, LinkedIn, YouTube } from "@/components/ui/BrandIcons";
 import { cn } from "@/lib/cn";
 import { ChevronDown, Menu, X } from "lucide-react";
 import Image from "next/image";
@@ -9,6 +10,12 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { dashboardPath, ROLE_COOKIE } from "@/lib/session";
 import { contact, mainNav, type NavEntry } from "@/lib/site";
+
+const socials = [
+  { icon: Facebook, href: contact.facebook, label: "Facebook" },
+  { icon: LinkedIn, href: contact.linkedin, label: "LinkedIn" },
+  { icon: YouTube, href: contact.youtube, label: "YouTube" },
+];
 
 const matches = (pathname: string, href: string) =>
   href !== "/" && !href.includes("#") && (pathname === href || pathname.startsWith(`${href}/`));
@@ -20,17 +27,17 @@ function Wordmark({ light = false }: { light?: boolean }) {
   return (
     <span className="flex items-center gap-3">
       <Image
-        src={light ? "/brand/emblem-light.png" : "/brand/emblem.png"}
+        src="/brand/emblem.png"
         alt=""
         width={96}
         height={96}
         priority
-        className="size-11 lg:size-12"
+        className={cn("size-11 lg:size-12", light && "rounded-full bg-white p-1")}
       />
       <span
         className={cn(
           "whitespace-nowrap font-ru-display text-[1.25rem] leading-none tracking-[-0.03em] lg:text-[1.4rem]",
-          light ? "text-white" : "text-ru-navy"
+          light ? "text-white" : "text-ru-logo"
         )}
       >
         Research Ustad
@@ -95,10 +102,25 @@ export default function SiteHeader() {
               WhatsApp {contact.whatsapp}
             </a>
           </div>
-          <div className="flex gap-7">
+          <div className="flex items-center gap-7">
+            <ul className="flex items-center gap-1">
+              {socials.map(({ icon: Icon, href, label }) => (
+                <li key={label}>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    className="grid size-8 place-items-center transition-colors hover:text-ru-gold"
+                  >
+                    <Icon className="size-4" />
+                  </a>
+                </li>
+              ))}
+            </ul>
             {role ? (
               <>
-                <Link href={dashboardPath(role)} className="font-semibold text-white hover:text-ru-rose">
+                <Link href={dashboardPath(role)} className="font-semibold text-white hover:text-ru-gold">
                   My account
                 </Link>
                 <form action={logout}>
@@ -108,7 +130,7 @@ export default function SiteHeader() {
                 </form>
               </>
             ) : (
-              <Link href="/login" className="font-semibold text-white hover:text-ru-rose">
+              <Link href="/login" className="font-semibold text-white hover:text-ru-gold">
                 Log in
               </Link>
             )}
@@ -129,7 +151,7 @@ export default function SiteHeader() {
                 const current = isCurrent(pathname, entry);
                 const open = openMenu === entry.name;
                 const itemClass = cn(
-                  "relative flex h-full items-center gap-1.5 px-3 -outline-offset-4! transition-colors after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:origin-left after:bg-ru-rose after:transition-transform after:duration-300 after:ease-ru hover:after:scale-x-100",
+                  "relative flex h-full items-center gap-1.5 px-3 -outline-offset-4! transition-colors after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:origin-left after:bg-ru-gold after:transition-transform after:duration-300 after:ease-ru hover:after:scale-x-100",
                   current || open ? "after:scale-x-100" : "after:scale-x-0"
                 );
 
@@ -180,7 +202,7 @@ export default function SiteHeader() {
                       <div
                         id={`menu-${entry.name.replace(/\W+/g, "-")}`}
                         className={cn(
-                          "ru-pop absolute top-full w-[21.5rem] border border-t-0 border-ru-line bg-white py-3 shadow-[0_24px_40px_-24px_rgb(38_39_68/0.35)]",
+                          "ru-pop absolute top-full w-[21.5rem] border border-t-0 border-ru-line bg-white py-3 shadow-[0_24px_40px_-24px_rgb(7_31_68/0.35)]",
                           // The last menu opens towards the page, not off its edge
                           entry.name === "News & Events" ? "right-0" : "left-0"
                         )}
@@ -257,7 +279,7 @@ export default function SiteHeader() {
                           {entry.name}
                           <ChevronDown
                             aria-hidden
-                            className="size-5 text-ru-rose transition-transform duration-300 group-open/menu:rotate-180"
+                            className="size-5 text-ru-gold transition-transform duration-300 group-open/menu:rotate-180"
                           />
                         </summary>
                         <ul className="pb-4">
@@ -267,7 +289,7 @@ export default function SiteHeader() {
                                 href={child.href}
                                 onClick={closeDrawer}
                                 aria-current={matches(pathname, child.href) ? "page" : undefined}
-                                className="flex min-h-11 items-center pl-4 text-white/85 aria-[current=page]:font-semibold aria-[current=page]:text-ru-rose"
+                                className="flex min-h-11 items-center pl-4 text-white/85 aria-[current=page]:font-semibold aria-[current=page]:text-ru-gold"
                               >
                                 {child.name}
                               </Link>
@@ -280,7 +302,7 @@ export default function SiteHeader() {
                         href={entry.href}
                         onClick={closeDrawer}
                         aria-current={current ? "page" : undefined}
-                        className="flex min-h-14 items-center font-ru-display text-[1.25rem] tracking-tight aria-[current=page]:text-ru-rose"
+                        className="flex min-h-14 items-center font-ru-display text-[1.25rem] tracking-tight aria-[current=page]:text-ru-gold"
                       >
                         {entry.name}
                       </Link>

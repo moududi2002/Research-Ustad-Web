@@ -1,6 +1,6 @@
 import Portrait from "@/components/ui/Portrait";
 import Poster from "@/components/ui/Poster";
-import { Breadcrumbs, buttonClass, FactList, Wrap } from "@/components/ui/primitives";
+import { buttonClass, FactList, PageHeader, Wrap } from "@/components/ui/primitives";
 import { getEvent } from "@/lib/data";
 import { eventStatus, formatDateRange, plural } from "@/lib/format";
 import { ArrowUpRight } from "lucide-react";
@@ -37,15 +37,19 @@ export default async function EventPage({ params }: Props) {
 
   return (
     <article>
-      <header className="border-b border-ru-line bg-ru-mist">
-        <Wrap className="pb-12 pt-8 lg:pb-16 lg:pt-10">
-          <Breadcrumbs items={[{ name: "Events", href: "/event" }, { name: event.title }]} />
-          <p className={`mt-12 font-semibold lg:mt-16 ${status === "finished" ? "text-ru-muted" : "text-ru-rose-ink"}`}>
-            {status === "finished" ? "This event has ended" : status === "ongoing" ? "Happening now" : formatDateRange(event.startDate, event.endDate)}
-          </p>
-          <h1 className="ru-title mt-3 max-w-[32ch] text-ru-navy">{event.title}</h1>
-        </Wrap>
-      </header>
+      <PageHeader
+        film="calendar"
+        size="title"
+        crumbs={[{ name: "Events", href: "/event" }, { name: event.title }]}
+        kicker={
+          status === "finished"
+            ? "This event has ended"
+            : status === "ongoing"
+              ? "Happening now"
+              : formatDateRange(event.startDate, event.endDate)
+        }
+        title={event.title}
+      />
       <Wrap className="grid gap-x-16 gap-y-14 py-14 lg:grid-cols-12 lg:py-20">
         <aside className="lg:order-2 lg:col-span-5 xl:col-span-4 xl:col-start-9">
           <div className="lg:sticky lg:top-28">

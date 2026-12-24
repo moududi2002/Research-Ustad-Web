@@ -9,7 +9,7 @@ import { useMemo, useState, type CSSProperties } from "react";
 export type StackPaper = Pick<Paper, "id" | "title" | "year" | "venue" | "type">;
 
 const sheetColor: Record<Paper["type"], string> = {
-  journal: "bg-ru-rose",
+  journal: "bg-ru-gold",
   conference: "bg-ru-sky",
   "book chapter": "bg-white",
 };

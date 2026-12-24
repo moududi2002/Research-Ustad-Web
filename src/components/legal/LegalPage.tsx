@@ -21,7 +21,7 @@ export default function LegalPage({
 }) {
   return (
     <>
-      <PageHeader crumbs={[{ name: title }]} title={title} lead={lead} />
+      <PageHeader film="shield" crumbs={[{ name: title }]} title={title} lead={lead} />
       <Wrap className="grid gap-x-16 gap-y-10 py-14 lg:grid-cols-12 lg:py-24">
         <aside className="lg:col-span-4">
           <div className="lg:sticky lg:top-28 lg:max-h-[calc(100vh-9rem)] lg:overflow-y-auto lg:pr-2">
@@ -33,7 +33,7 @@ export default function LegalPage({
                     aria-current={link.href === path ? "page" : undefined}
                     className={cn(
                       "inline-block py-1.5 font-semibold",
-                      link.href === path ? "text-ru-rose-ink" : "text-ru-navy hover:text-ru-rose-ink"
+                      link.href === path ? "text-ru-gold-ink" : "text-ru-navy hover:text-ru-gold-ink"
                     )}
                   >
                     {link.name}

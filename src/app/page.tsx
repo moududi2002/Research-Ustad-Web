@@ -52,7 +52,7 @@ export default async function HomePage() {
   return (
     <>
       <ServicesNotice />
-      <Hero papers={papers.map(({ id, title, year, venue, type }) => ({ id, title, year, venue, type }))} />
+      <Hero />
       <Introduction
         totals={{
           published: papers.length,

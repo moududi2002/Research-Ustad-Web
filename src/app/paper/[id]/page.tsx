@@ -1,5 +1,5 @@
 import CitePaper from "@/components/papers/CitePaper";
-import { Breadcrumbs, buttonClass, FactList, Wrap } from "@/components/ui/primitives";
+import { buttonClass, FactList, PageHeader, Wrap } from "@/components/ui/primitives";
 import { apa, bibtex } from "@/lib/citation";
 import { SITE_URL } from "@/lib/config";
 import { getAllPapers, getPaper } from "@/lib/data";
@@ -66,44 +66,40 @@ export default async function PaperPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structured).replace(/</g, "\\u003c") }}
       />
-      <header className="border-b border-ru-line bg-ru-mist">
-        <Wrap className="pb-12 pt-8 lg:pb-16 lg:pt-10">
-          <Breadcrumbs
-            items={[published ? { name: "Publications", href: "/published" } : { name: "Ongoing projects", href: "/ongoing-projects" }, { name: paper.title }]}
-          />
-          <p className="mt-12 font-semibold text-ru-rose-ink lg:mt-16">
-            {published ? paperTypeName[paper.type] : "Work in progress"}
-            {paper.year ? `, ${paper.year}` : ""}
+      <PageHeader
+        film={published ? "stacks" : "flask"}
+        size="title"
+        crumbs={[published ? { name: "Publications", href: "/published" } : { name: "Ongoing projects", href: "/ongoing-projects" }, { name: paper.title }]}
+        kicker={`${published ? paperTypeName[paper.type] : "Work in progress"}${paper.year ? `, ${paper.year}` : ""}`}
+        title={paper.title}
+      >
+        {paper.authors.length > 0 && (
+          <p className="mt-6 text-[1.0625rem] leading-relaxed text-white/85">
+            {paper.authors.map((author, index) => (
+              <Fragment key={`${author.name}-${index}`}>
+                {author.memberId ? (
+                  <Link href={`/team-members/${author.memberId}`} className="ru-link font-semibold text-white">
+                    {author.name}
+                  </Link>
+                ) : (
+                  author.name
+                )}
+                {index < paper.authors.length - 1 && ", "}
+              </Fragment>
+            ))}
           </p>
-          <h1 className="ru-title mt-3 max-w-[30ch] text-ru-navy sm:max-w-[38ch]">{paper.title}</h1>
-          {paper.authors.length > 0 && (
-            <p className="mt-7 max-w-[56rem] text-[1.0625rem] leading-relaxed">
-              {paper.authors.map((author, index) => (
-                <Fragment key={`${author.name}-${index}`}>
-                  {author.memberId ? (
-                    <Link href={`/team-members/${author.memberId}`} className="ru-link font-semibold text-ru-navy">
-                      {author.name}
-                    </Link>
-                  ) : (
-                    author.name
-                  )}
-                  {index < paper.authors.length - 1 && ", "}
-                </Fragment>
-              ))}
-            </p>
-          )}
-          {paper.link && (
-            <a href={paper.link} target="_blank" rel="noopener noreferrer" className={buttonClass("navy", "group mt-9")}>
-              {paper.doi ? "Read at the publisher" : "Read the paper"}
-              <ArrowUpRight
-                aria-hidden
-                className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-              />
-              <span className="sr-only">(opens in a new tab)</span>
-            </a>
-          )}
-        </Wrap>
-      </header>
+        )}
+        {paper.link && (
+          <a href={paper.link} target="_blank" rel="noopener noreferrer" className={buttonClass("gold", "group mt-9")}>
+            {paper.doi ? "Read at the publisher" : "Read the paper"}
+            <ArrowUpRight
+              aria-hidden
+              className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+            />
+            <span className="sr-only">(opens in a new tab)</span>
+          </a>
+        )}
+      </PageHeader>
 
       <Wrap className="grid gap-x-16 gap-y-14 py-14 lg:grid-cols-12 lg:py-20">
         <div className="lg:col-span-7">

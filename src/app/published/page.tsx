@@ -20,6 +20,7 @@ export default async function PublishedPage() {
   return (
     <>
       <PageHeader
+        film="stacks"
         crumbs={[{ name: "Publications" }]}
         title="Publications"
         lead="Peer-reviewed work by our members, newest first. Every entry links to its full record and, where there is one, its DOI."

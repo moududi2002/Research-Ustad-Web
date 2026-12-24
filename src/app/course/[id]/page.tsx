@@ -1,6 +1,6 @@
 import Portrait from "@/components/ui/Portrait";
 import Poster from "@/components/ui/Poster";
-import { Breadcrumbs, buttonClass, FactList, Wrap } from "@/components/ui/primitives";
+import { buttonClass, FactList, PageHeader, Wrap } from "@/components/ui/primitives";
 import { courseFacts, isOpen } from "@/lib/courses";
 import { getCourse } from "@/lib/data";
 import { plural } from "@/lib/format";
@@ -33,16 +33,14 @@ export default async function CoursePage({ params }: Props) {
 
   return (
     <article>
-      <header className="border-b border-ru-line bg-ru-mist">
-        <Wrap className="pb-12 pt-8 lg:pb-16 lg:pt-10">
-          <Breadcrumbs items={[{ name: "Academy", href: "/course" }, { name: course.title }]} />
-          <p className={`mt-12 font-semibold lg:mt-16 ${open ? "text-ru-rose-ink" : "text-ru-muted"}`}>
-            {open ? "Enrolment open" : "Enrolment closed"}
-          </p>
-          <h1 className="ru-title mt-3 max-w-[32ch] text-ru-navy">{course.title}</h1>
-          {intro && <p className="ru-lead mt-6 max-w-[46rem]">{intro}</p>}
-        </Wrap>
-      </header>
+      <PageHeader
+        film="book"
+        size="title"
+        crumbs={[{ name: "Academy", href: "/course" }, { name: course.title }]}
+        kicker={open ? "Enrolment open" : "Enrolment closed"}
+        title={course.title}
+        lead={intro}
+      />
 
       <Wrap className="grid gap-x-16 gap-y-14 py-14 lg:grid-cols-12 lg:py-20">
         <aside className="lg:order-2 lg:col-span-5 xl:col-span-4 xl:col-start-9">

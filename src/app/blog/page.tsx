@@ -14,6 +14,7 @@ export default async function BlogPage() {
   return (
     <>
       <PageHeader
+        film="pen"
         crumbs={[{ name: "News & Events" }, { name: "Blog" }]}
         title="Blog"
         lead="Notes on doing research, writing it up and getting it published, from the people at Research Ustad."

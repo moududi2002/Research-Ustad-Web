@@ -15,6 +15,7 @@ export default async function EventsPage() {
   return (
     <>
       <PageHeader
+        film="calendar"
         crumbs={[{ name: "News & Events" }, { name: "Events" }]}
         title="Events"
         lead="Workshops, seminars and conferences where our members meet, teach and present."

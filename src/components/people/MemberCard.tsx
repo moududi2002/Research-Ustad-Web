@@ -14,7 +14,7 @@ export default function MemberCard({ member }: { member: Member }) {
       <span className="mt-4 block font-semibold leading-snug text-ru-navy">
         <span className="ru-hoverline">{member.name}</span>
       </span>
-      <span className="mt-1 block text-[0.9375rem] leading-snug text-ru-rose-ink">{roleOf(member)}</span>
+      <span className="mt-1 block text-[0.9375rem] leading-snug text-ru-gold-ink">{roleOf(member)}</span>
       {member.institution && (
         <span className="mt-1 text-[0.875rem] leading-snug text-ru-muted line-clamp-2">{member.institution}</span>
       )}

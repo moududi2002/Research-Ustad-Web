@@ -36,7 +36,7 @@ export default function CitePaper({ formats }: { formats: { name: string; text: 
               }}
               className={cn(
                 "min-h-8 cursor-pointer border-b-2 font-semibold",
-                index === current ? "border-ru-rose text-ru-navy" : "border-transparent text-ru-muted hover:text-ru-navy"
+                index === current ? "border-ru-gold text-ru-navy" : "border-transparent text-ru-muted hover:text-ru-navy"
               )}
             >
               {format.name}

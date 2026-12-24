@@ -35,7 +35,7 @@ export default function PrivacyPolicyPage() {
       path="/privacy-policy"
       sections={sections}
     >
-      <div className="mb-10 border-l-[3px] border-ru-rose bg-ru-mist px-6 py-5">
+      <div className="mb-10 border-l-[3px] border-ru-gold bg-ru-mist px-6 py-5">
         <strong>Our commitment:</strong> Research Ustad respects the privacy
         of students, researchers, applicants, advisors, mentors, team members,
         and website visitors. We aim to collect only information that is
@@ -182,7 +182,7 @@ export default function PrivacyPolicyPage() {
         </p>
 
         <div>
-          <p className="font-semibold leading-8 text-[#333456]">
+          <p className="font-semibold leading-8 text-[#0b2f63]">
             I consent to Research Ustad securely processing
             my submitted information for course enrollment,
             payment verification, learning communications,

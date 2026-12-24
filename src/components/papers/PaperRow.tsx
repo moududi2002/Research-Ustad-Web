@@ -36,7 +36,7 @@ export default function PaperRow({ paper }: { paper: Paper }) {
             href={paper.link}
             target="_blank"
             rel="noopener noreferrer"
-            className="group mt-1.5 inline-flex min-h-8 items-center gap-1.5 font-semibold text-ru-rose-ink"
+            className="group mt-1.5 inline-flex min-h-8 items-center gap-1.5 font-semibold text-ru-gold-ink"
           >
             <span className="ru-link">{paper.doi ? "Open DOI" : "Read paper"}</span>
             <ArrowUpRight

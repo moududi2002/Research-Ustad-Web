@@ -54,7 +54,7 @@ export default function EventList({ events, now }: { events: EventItem[]; now: n
               onClick={() => setTab(key)}
               className={cn(
                 "min-h-11 cursor-pointer border-b-[3px] text-[0.9375rem] font-semibold transition-colors",
-                tab === key ? "border-ru-rose text-ru-navy" : "border-transparent text-ru-muted hover:text-ru-navy"
+                tab === key ? "border-ru-gold text-ru-navy" : "border-transparent text-ru-muted hover:text-ru-navy"
               )}
             >
               {name}
@@ -68,7 +68,7 @@ export default function EventList({ events, now }: { events: EventItem[]; now: n
               <Poster src={event.image} alt="" sizes="(max-width: 1024px) 92vw, 410px" className="aspect-[3/2]" />
             </Link>
             <div className="lg:col-span-8 lg:self-center">
-              <p className={cn("font-semibold", status === "finished" ? "text-ru-muted" : "text-ru-rose-ink")}>
+              <p className={cn("font-semibold", status === "finished" ? "text-ru-muted" : "text-ru-gold-ink")}>
                 {status === "ongoing" ? "Happening now, " : ""}
                 {formatDateRange(event.startDate, event.endDate)}
               </p>

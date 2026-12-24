@@ -21,7 +21,7 @@ export default function Poster({
 }) {
   const [failed, setFailed] = useState(false);
   return (
-    <div className={cn("relative overflow-hidden bg-[#e9eff5]", className)}>
+    <div className={cn("relative overflow-hidden bg-[#e6eef8]", className)}>
       {src && !failed ? (
         <Image
           src={src}

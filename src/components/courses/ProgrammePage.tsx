@@ -1,18 +1,21 @@
+import type { Film } from "@/components/ui/HeroFilm";
 import { ButtonLink, PageHeader, Wrap } from "@/components/ui/primitives";
 
 /** A programme that has been announced but has not opened yet. */
 export default function ProgrammePage({
   title,
+  film,
   lead,
   topics,
 }: {
   title: string;
+  film: Film;
   lead: string;
   topics: { name: string; text: string }[];
 }) {
   return (
     <>
-      <PageHeader crumbs={[{ name: "Academy", href: "/course" }, { name: title }]} title={title} lead={lead} />
+      <PageHeader film={film} crumbs={[{ name: "Academy", href: "/course" }, { name: title }]} title={title} lead={lead} />
       <Wrap className="grid gap-x-16 gap-y-12 py-14 lg:grid-cols-12 lg:py-24">
         <div className="lg:col-span-4">
           <h2 className="ru-h2 text-ru-navy">Opening soon</h2>

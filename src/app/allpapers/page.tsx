@@ -14,6 +14,7 @@ export default async function AllPapersPage() {
   return (
     <>
       <PageHeader
+        film="stacks"
         crumbs={[{ name: "Research" }, { name: "All papers" }]}
         title="Research Papers"
         lead="Published papers and work in progress, together. Search by title, author or venue, or narrow the list by field and year."

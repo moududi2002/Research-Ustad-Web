@@ -81,7 +81,7 @@ export default function ServicesNotice() {
         <span className="sr-only">Close</span>
       </button>
       <div className="h-1 bg-ru-line">
-        <div className="ru-countdown h-full origin-left bg-ru-rose" />
+        <div className="ru-countdown h-full origin-left bg-ru-gold" />
       </div>
       <p className="sr-only">This message closes by itself after 30 seconds.</p>
     </dialog>

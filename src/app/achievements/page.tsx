@@ -14,6 +14,7 @@ export default async function AchievementsPage() {
   return (
     <>
       <PageHeader
+        film="trophy"
         crumbs={[{ name: "Research", href: "/allpapers" }, { name: "Achievements" }]}
         title="Achievements"
         lead="Awards, rankings, fellowships and journal acceptances earned by the people at Research Ustad."

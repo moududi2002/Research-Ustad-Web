@@ -33,7 +33,7 @@ export default function PostList({ posts }: { posts: Post[] }) {
               }}
               className={cn(
                 "min-h-11 cursor-pointer border-b-[3px] text-[0.9375rem] font-semibold transition-colors",
-                category === name ? "border-ru-rose text-ru-navy" : "border-transparent text-ru-muted hover:text-ru-navy"
+                category === name ? "border-ru-gold text-ru-navy" : "border-transparent text-ru-muted hover:text-ru-navy"
               )}
             >
               {name || "All articles"}
@@ -47,7 +47,7 @@ export default function PostList({ posts }: { posts: Post[] }) {
             <Link href={`/blog/${post.id}`} className="group grid gap-x-12 gap-y-6 py-9 lg:grid-cols-12 lg:py-11">
               <Poster src={post.image} alt="" sizes="(max-width: 1024px) 92vw, 410px" className="aspect-[16/9] lg:col-span-4" />
               <span className="block lg:col-span-8 lg:self-center">
-                <span className="block text-[0.9375rem] text-ru-rose-ink">{post.category}</span>
+                <span className="block text-[0.9375rem] text-ru-gold-ink">{post.category}</span>
                 <span className="mt-2 block font-ru-display text-[clamp(1.35rem,1.2rem+0.8vw,1.85rem)] leading-tight tracking-[-0.02em] text-ru-navy">
                   <span className="ru-hoverline">{post.title}</span>
                 </span>

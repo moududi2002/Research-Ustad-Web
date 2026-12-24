@@ -16,6 +16,7 @@ export default async function CoursesPage() {
   return (
     <>
       <PageHeader
+        film="book"
         crumbs={[{ name: "Academy" }, { name: "Courses and workshops" }]}
         title="Research Academy"
         lead="Live courses and workshops on research methods, academic writing and publishing, taught by people who do this work."

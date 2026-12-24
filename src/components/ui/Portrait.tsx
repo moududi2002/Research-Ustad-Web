@@ -28,7 +28,7 @@ export default function Portrait({
 }) {
   const [failed, setFailed] = useState(false);
   return (
-    <div className={cn("relative aspect-[4/5] overflow-hidden bg-[#dfe6ee]", className)}>
+    <div className={cn("relative aspect-[4/5] overflow-hidden bg-[#dbe6f3]", className)}>
       {src && !failed ? (
         <Image
           src={src}

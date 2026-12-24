@@ -1,4 +1,4 @@
-import { Breadcrumbs, MoreLink, Wrap } from "@/components/ui/primitives";
+import { MoreLink, PageHeader, Wrap } from "@/components/ui/primitives";
 import { getPost, getPosts } from "@/lib/data";
 import { formatDate } from "@/lib/format";
 import type { Metadata } from "next";
@@ -34,24 +34,25 @@ export default async function PostPage({ params }: Props) {
 
   return (
     <article>
-      <header className="border-b border-ru-line bg-ru-mist">
-        <Wrap className="pb-12 pt-8 lg:pb-16 lg:pt-10">
-          <Breadcrumbs items={[{ name: "Blog", href: "/blog" }, { name: post.title }]} />
-          {post.category && <p className="mt-12 font-semibold text-ru-rose-ink lg:mt-16">{post.category}</p>}
-          <h1 className="ru-title mt-3 max-w-[32ch] text-ru-navy">{post.title}</h1>
-          <p className="mt-6">
-            {post.authorId ? (
-              <Link href={`/team-members/${post.authorId}`} className="ru-link font-semibold text-ru-navy">
-                {post.author}
-              </Link>
-            ) : (
-              post.author
-            )}
-            {post.author && post.date && ", "}
-            {post.date && <time dateTime={post.date}>{formatDate(post.date)}</time>}
-          </p>
-        </Wrap>
-      </header>
+      <PageHeader
+        film="pen"
+        size="title"
+        crumbs={[{ name: "Blog", href: "/blog" }, { name: post.title }]}
+        kicker={post.category}
+        title={post.title}
+      >
+        <p className="mt-6 text-white/85">
+          {post.authorId ? (
+            <Link href={`/team-members/${post.authorId}`} className="ru-link font-semibold text-white">
+              {post.author}
+            </Link>
+          ) : (
+            post.author
+          )}
+          {post.author && post.date && ", "}
+          {post.date && <time dateTime={post.date}>{formatDate(post.date)}</time>}
+        </p>
+      </PageHeader>
       <Wrap className="py-14 lg:py-20">
         <div className="mx-auto max-w-[46rem]">
           {post.image && (
@@ -62,7 +63,7 @@ export default async function PostPage({ params }: Props) {
               height={828}
               priority
               sizes="(max-width: 800px) 92vw, 736px"
-              className="mb-12 h-auto w-full bg-[#e9eff5]"
+              className="mb-12 h-auto w-full bg-[#e6eef8]"
             />
           )}
           <div className="ru-prose text-[1.125rem] leading-[1.8]" dangerouslySetInnerHTML={{ __html: post.html }} />

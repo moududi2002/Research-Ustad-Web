@@ -46,11 +46,9 @@ export const contact = {
   whatsappHref: "https://wa.me/8801724653054",
   whatsappTel: "tel:+8801724653054",
   location: "Dhaka, Bangladesh",
-  /* Paste the full address of each page here, for example
-     "https://www.facebook.com/your-page". An empty one is not shown. */
-  facebook: "",
-  linkedin: "",
-  youtube: "",
+  facebook: "https://www.facebook.com/ResearchUstad",
+  linkedin: "https://www.linkedin.com/company/researchustad",
+  youtube: "https://www.youtube.com/@ResearchUstad",
   tradeLicense: "2026-3814-747-000649",
 };
 

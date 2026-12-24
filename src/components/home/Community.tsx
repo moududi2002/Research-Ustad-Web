@@ -75,7 +75,7 @@ export default function Community({
                   {events.slice(0, 3).map((event) => (
                     <li key={event.id} className="border-b border-ru-line">
                       <Link href={`/event/${event.id}`} className="group block py-5">
-                        <span className="block text-[0.9375rem] text-ru-rose-ink">
+                        <span className="block text-[0.9375rem] text-ru-gold-ink">
                           {[formatDate(event.startDate), event.location].filter(Boolean).join(", ")}
                         </span>
                         <span className="ru-hoverline font-semibold leading-snug text-ru-navy">{event.title}</span>

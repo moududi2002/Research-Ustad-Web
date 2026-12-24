@@ -26,7 +26,7 @@ export default async function AccountPage() {
 
   return (
     <>
-      <PageHeader crumbs={[{ name: "Account" }]} title={clean(profile?.fullName) || "Your account"} />
+      <PageHeader film="people" crumbs={[{ name: "Account" }]} title={clean(profile?.fullName) || "Your account"} />
       <Wrap className="grid gap-x-16 gap-y-14 py-14 lg:grid-cols-12 lg:py-20">
         <div className="lg:col-span-6">
           <h2 className="ru-h3 mb-5 text-ru-navy">Signed in as</h2>

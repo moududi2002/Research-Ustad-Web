@@ -60,7 +60,7 @@ export default function GatewayCharges() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="cursor-pointer font-semibold text-ru-rose-ink underline underline-offset-[3px] hover:text-ru-navy"
+        className="cursor-pointer font-semibold text-ru-gold-ink underline underline-offset-[3px] hover:text-ru-navy"
       >
         Payment gateway charges
       </button>

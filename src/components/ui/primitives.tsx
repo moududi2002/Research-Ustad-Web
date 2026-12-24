@@ -2,7 +2,7 @@ import { cn } from "@/lib/cn";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
-import Arcs from "./Arcs";
+import HeroFilm, { type Film } from "./HeroFilm";
 
 /** Page gutter and maximum measure. */
 export function Wrap({
@@ -59,7 +59,7 @@ export function Section({
             <span
               className={cn(
                 "font-ru-display text-[1.75rem] leading-none tracking-tight lg:mb-2 lg:block",
-                tone === "navy" ? "text-ru-rose" : "text-ru-rose-ink"
+                tone === "navy" ? "text-ru-gold" : "text-ru-gold-ink"
               )}
             >
               {number}
@@ -73,11 +73,12 @@ export function Section({
   );
 }
 
-type ButtonTone = "navy" | "light" | "outline" | "outline-light";
+type ButtonTone = "navy" | "gold" | "light" | "outline" | "outline-light";
 
 const buttonTones: Record<ButtonTone, string> = {
   navy: "bg-ru-navy text-white hover:bg-ru-blue",
-  light: "bg-white text-ru-navy hover:bg-ru-rose",
+  gold: "bg-ru-gold text-ru-navy-deep hover:bg-white",
+  light: "bg-white text-ru-navy hover:bg-ru-gold",
   outline: "border border-ru-navy text-ru-navy hover:bg-ru-navy hover:text-white",
   "outline-light": "border border-white/55 text-white hover:border-white hover:bg-white hover:text-ru-navy",
 };
@@ -167,29 +168,41 @@ export function Breadcrumbs({ items, light = false }: { items: Crumb[]; light?: 
   );
 }
 
-/** Navy band that opens every main page. `aside` sits at the lower right on wide screens. */
+/** Blue band that opens every page, with a film of its subject on the right (below the text on phones). */
 export function PageHeader({
   crumbs,
   title,
+  film = "flock",
+  size = "page",
+  kicker,
   lead,
   aside,
+  children,
 }: {
   crumbs: Crumb[];
   title: ReactNode;
+  film?: Film;
+  /** "title" is for long titles: papers, courses, posts. */
+  size?: "page" | "title";
+  kicker?: ReactNode;
   lead?: ReactNode;
   aside?: ReactNode;
+  children?: ReactNode;
 }) {
   return (
     <header className="ru-dark relative overflow-hidden bg-ru-navy text-white">
-      <Arcs className="-right-[14rem] -top-[13rem] size-[44rem] text-ru-navy-deep/55 lg:-right-[8rem] lg:-top-[17rem] lg:size-[60rem]" />
-      <Wrap className="relative pb-14 pt-8 lg:pb-20 lg:pt-10">
+      <HeroFilm
+        film={film}
+        className="ru-film inset-x-0 bottom-0 h-60 object-cover object-right sm:h-80 lg:inset-y-0 lg:left-auto lg:right-[max(0px,calc((100vw-1560px)/2))] lg:h-full lg:w-[75rem] lg:max-w-[88%]"
+      />
+      <Wrap className="relative pb-[16rem] pt-8 sm:pb-[21rem] lg:flex lg:min-h-[31rem] lg:flex-col lg:pb-16 lg:pt-10">
         <Breadcrumbs items={crumbs} light />
-        <div className="mt-12 grid items-end gap-x-14 gap-y-10 lg:mt-20 lg:grid-cols-12">
-          <div className={aside ? "lg:col-span-8" : "lg:col-span-9"}>
-            <h1 className="ru-h1 max-sm:text-[2.25rem]">{title}</h1>
-            {lead && <p className="ru-lead mt-6 max-w-[42rem] text-white/80">{lead}</p>}
-          </div>
-          {aside && <div className="lg:col-span-4">{aside}</div>}
+        <div className="mt-10 lg:mt-auto lg:max-w-[60%] lg:pt-14">
+          {kicker && <p className="mb-3 font-semibold text-ru-gold">{kicker}</p>}
+          <h1 className={size === "title" ? "ru-title" : "ru-h1 max-sm:text-[2.25rem]"}>{title}</h1>
+          {lead && <p className="ru-lead mt-6 max-w-[38rem] text-white/85">{lead}</p>}
+          {children}
+          {aside && <div className="mt-9">{aside}</div>}
         </div>
       </Wrap>
     </header>
@@ -199,7 +212,7 @@ export function PageHeader({
 /** Figures shown beside a page title. */
 export function HeaderFigures({ items }: { items: { value: string; label: string }[] }) {
   return (
-    <dl className="flex flex-wrap gap-x-12 gap-y-6 lg:justify-end">
+    <dl className="flex flex-wrap gap-x-12 gap-y-6">
       {items.map((item) => (
         <div key={item.label} className="flex flex-col-reverse">
           <dt className="mt-2 text-[0.9375rem] text-white/75">{item.label}</dt>
