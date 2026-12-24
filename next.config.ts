@@ -30,6 +30,9 @@ const nextConfig: NextConfig = {
           { key: "Strict-Transport-Security", value: "max-age=31536000" },
         ],
       },
+      // The address used while the site was being built stays out of search results, so that
+      // researchustad.org is found and not a copy of it. Pages on any other address are not touched.
+      { source: "/:path*", has: [{ type: "host", value: "web.researchustad.org" }], headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
       // Films do not change; without this a browser asks for each of them again on every page
       { source: "/film/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=2592000" }] },
       { source: "/brand/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=604800" }] },

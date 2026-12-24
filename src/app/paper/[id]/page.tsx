@@ -3,12 +3,13 @@ import CitePaper from "@/components/papers/CitePaper";
 import PaperCards from "@/components/papers/PaperCards";
 import { buttonClass, FactList, PageHeader, Wrap } from "@/components/ui/primitives";
 import { apa, bibtex } from "@/lib/citation";
-import { SITE_URL } from "@/lib/config";
 import { getAllPapers, getPaper, memberPath } from "@/lib/data";
 import { filmOf } from "@/lib/fieldFilm";
-import { paperTypeName, summary } from "@/lib/format";
+import { authorLine, paperTypeName, summary } from "@/lib/format";
+import { absolute, shareImage, shareMeta } from "@/lib/seo";
 import { researchAreas } from "@/lib/researchAreas";
 import { ArrowUpRight } from "lucide-react";
+import type { PaperDetail } from "@/lib/types";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -20,24 +21,39 @@ type Props = { params: Promise<{ id: string }> };
 export const revalidate = 60;
 export const generateStaticParams = async () => [];
 
+/** For papers without an abstract: what it is, who wrote it, where it appeared. */
+const about = (paper: PaperDetail) =>
+  summary(
+    `${paper.status === "published" ? paperTypeName[paper.type] : "Ongoing research"} by ${authorLine(paper.authors.map((author) => author.name), 3)}` +
+      `${paper.venue ? `, ${paper.venue}` : ""}${paper.year ? ` (${paper.year})` : ""}. Authors, citation and related papers at Research Ustad.`
+  );
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const paper = await getPaper(id);
   if (!paper) return { title: "Paper not found" };
   const authors = paper.authors.map((author) => author.name);
   return {
-    // Titles are long; the site name after them would only be cut off
-    title: { absolute: paper.title },
-    description:
-      summary(paper.abstract) || `${paperTypeName[paper.type]} by ${authors.slice(0, 4).join(", ")}, ${paper.year}.`,
-    alternates: { canonical: `/paper/${paper.slug}` },
+    ...shareMeta({
+      title: paper.title,
+      alone: true,
+      description: paper.abstract.length > 100 ? summary(paper.abstract) : summary(`${paper.abstract} ${about(paper)}`.trim()),
+      path: `/paper/${paper.slug}`,
+      image: shareImage("paper", paper.slug),
+      type: "article",
+      authors,
+    }),
     // Read by Google Scholar and reference managers
     other: {
       citation_title: paper.title,
       citation_author: authors,
       ...(paper.year && { citation_publication_date: String(paper.year) }),
       ...(paper.venue && { [paper.type === "journal" ? "citation_journal_title" : "citation_conference_title"]: paper.venue }),
+      ...(paper.volume && { citation_volume: paper.volume }),
       ...(paper.doi && { citation_doi: paper.doi }),
+      ...(paper.keywords.length > 0 && { citation_keywords: paper.keywords.join("; ") }),
+      citation_abstract_html_url: absolute(`/paper/${paper.slug}`),
+      citation_language: "en",
     },
   };
 }
@@ -62,16 +78,25 @@ export default async function PaperPage({ params }: Props) {
 
   const structured = {
     "@type": "ScholarlyArticle",
+    "@id": absolute(`/paper/${paper.slug}`),
+    mainEntityOfPage: absolute(`/paper/${paper.slug}`),
     headline: paper.title,
+    abstract: paper.abstract || undefined,
+    image: absolute(shareImage("paper", paper.slug)),
+    inLanguage: "en",
+    keywords: paper.keywords.length ? paper.keywords : undefined,
+    creativeWorkStatus: published ? "Published" : "Draft",
     author: paper.authors.map((author, index) => ({
       "@type": "Person",
       name: author.name,
-      url: authorPaths[index] ? `${SITE_URL}${authorPaths[index]}` : undefined,
+      url: authorPaths[index] ? absolute(authorPaths[index]) : undefined,
     })),
     datePublished: paper.year ? String(paper.year) : undefined,
-    isPartOf: paper.venue ? { "@type": "Periodical", name: paper.venue } : undefined,
+    dateModified: paper.updated,
+    isPartOf: paper.venue ? { "@type": { journal: "Periodical", conference: "CreativeWork", "book chapter": "Book" }[paper.type], name: paper.venue } : undefined,
+    identifier: paper.doi ? { "@type": "PropertyValue", propertyID: "DOI", value: paper.doi } : undefined,
     sameAs: paper.link,
-    url: `${SITE_URL}/paper/${paper.slug}`,
+    url: absolute(`/paper/${paper.slug}`),
   };
 
   return (

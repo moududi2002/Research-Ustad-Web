@@ -2,14 +2,10 @@ import PaperBrowser from "@/components/papers/PaperBrowser";
 import ProjectCards from "@/components/papers/ProjectCards";
 import { HeaderFigures, MoreLink, PageHeader, Wrap } from "@/components/ui/primitives";
 import { getOngoingPapers } from "@/lib/data";
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 
 export const revalidate = 60;
-export const metadata: Metadata = {
-  title: "Ongoing Projects",
-  description: "Research that Research Ustad members are working on now.",
-  alternates: { canonical: "/ongoing-projects" },
-};
+export const metadata = pageMeta("/ongoing-projects");
 
 export default async function OngoingProjectsPage() {
   const papers = await getOngoingPapers();

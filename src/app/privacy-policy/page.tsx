@@ -1,13 +1,9 @@
 import LegalPage, { type Point } from "@/components/legal/LegalPage";
 import { CreditCard, HandCoins, MapPinOff, UserCheck } from "lucide-react";
 import Link from "next/link";
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy",
-  description: "How Research Ustad collects, uses, stores and protects personal information.",
-  alternates: { canonical: "/privacy-policy" },
-};
+export const metadata = pageMeta("/privacy-policy");
 
 const points: Point[] = [
   { icon: CreditCard, title: "Payment details", text: "Card and mobile banking credentials are generally processed by the payment provider, not by us.", section: "section-2" },

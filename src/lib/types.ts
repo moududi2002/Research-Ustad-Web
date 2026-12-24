@@ -21,6 +21,8 @@ export interface Paper {
   doi?: string;
   /** Keys of the research fields this paper belongs to. */
   fields: string[];
+  /** Last change in the dashboard. */
+  updated?: string;
 }
 
 export interface PaperDetail extends Paper {
@@ -118,6 +120,7 @@ export interface Course {
   regularFee: string;
   lowerFeeUntil?: string;
   certificate: boolean;
+  updated?: string;
 }
 
 export interface CourseDetail extends Course {
@@ -156,6 +159,7 @@ export interface EventItem {
   location: string;
   image?: string;
   fee: string;
+  updated?: string;
 }
 
 export interface EventDetail extends EventItem {
@@ -178,6 +182,7 @@ export interface Post {
   date?: string;
   image?: string;
   excerpt: string;
+  updated?: string;
 }
 
 export interface PostDetail extends Post {

@@ -4,7 +4,7 @@ import Poster from "@/components/ui/Poster";
 import { buttonClass, FactList, PageHeader, Wrap } from "@/components/ui/primitives";
 import { getEvent } from "@/lib/data";
 import { eventStatus, formatDateRange, formatTime, plural, summary } from "@/lib/format";
-import { SITE_URL } from "@/lib/config";
+import { absolute, isOnline, offer, organization, shareImage, shareMeta } from "@/lib/seo";
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -20,12 +20,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const event = await getEvent(id);
   if (!event) return { title: "Event not found" };
-  return {
+  return shareMeta({
     title: event.title,
-    description: summary(event.description),
-    alternates: { canonical: `/event/${event.slug}` },
-    openGraph: event.image ? { title: event.title, images: [event.image] } : undefined,
-  };
+    description:
+      summary(event.description) ||
+      `${[event.title, formatDateRange(event.startDate, event.endDate), event.location].filter(Boolean).join(", ")}. An event of Research Ustad.`,
+    path: `/event/${event.slug}`,
+    image: shareImage("event", event.slug),
+  });
 }
 
 const length = (minutes: number) => {
@@ -43,22 +45,32 @@ export default async function EventPage({ params }: Props) {
   if (event.slug !== id) permanentRedirect(`/event/${event.slug}`);
   const status = eventStatus(event);
   const seatsLeft = event.capacity - event.registered;
+  const online = isOnline(event.location);
 
   return (
     <article>
-      <JsonLd
-        data={{
-          "@type": "Event",
-          name: event.title,
-          description: summary(event.description, 300),
-          url: `${SITE_URL}/event/${event.slug}`,
-          image: event.image,
-          startDate: event.startDate,
-          endDate: event.endDate,
-          location: event.location ? { "@type": "Place", name: event.location } : undefined,
-          organizer: { "@type": "Organization", name: "Research Ustad", url: SITE_URL },
-        }}
-      />
+      {/* Search engines take an event only with its date and place */}
+      {event.startDate && event.location && (
+        <JsonLd
+          data={{
+            "@type": "Event",
+            name: event.title,
+            description: summary(event.description, 300) || undefined,
+            url: absolute(`/event/${event.slug}`),
+            image: event.image ?? absolute(shareImage("event", event.slug)),
+            startDate: event.startDate,
+            endDate: event.endDate,
+            eventStatus: "https://schema.org/EventScheduled",
+            eventAttendanceMode: `https://schema.org/${online ? "Online" : "Offline"}EventAttendanceMode`,
+            location: online
+              ? { "@type": "VirtualLocation", url: event.registrationLink ?? absolute(`/event/${event.slug}`) }
+              : { "@type": "Place", name: event.location, address: event.location },
+            offers: offer(event.fee, event.registrationLink ?? absolute(`/event/${event.slug}`), status !== "finished"),
+            performer: event.speakers.length ? event.speakers.map((person) => ({ "@type": "Person", name: person.name })) : undefined,
+            organizer: organization,
+          }}
+        />
+      )}
       <PageHeader
         film="calendar"
         size="title"

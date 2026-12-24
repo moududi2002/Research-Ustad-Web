@@ -1,18 +1,17 @@
 import Directory from "@/components/people/Directory";
+import JsonLd from "@/components/ui/JsonLd";
 import { PageHeader, Wrap } from "@/components/ui/primitives";
 import { getMembers } from "@/lib/data";
-import type { Metadata } from "next";
+import { itemList, pageMeta } from "@/lib/seo";
 
 export const revalidate = 60;
-export const metadata: Metadata = {
-  title: "Our People",
-  description: "The team leads, advisors, mentors, research associates and junior researchers of Research Ustad.",
-  alternates: { canonical: "/team-members" },
-};
+export const metadata = pageMeta("/team-members");
 
 export default async function TeamPage() {
+  const members = await getMembers();
   return (
     <>
+      <JsonLd data={itemList(members.map((member) => ({ name: member.name, path: `/team-members/${member.slug}` })))} />
       <PageHeader
         film="people"
         crumbs={[{ name: "People" }]}
@@ -20,7 +19,7 @@ export default async function TeamPage() {
         lead="Academic leaders, advisors, mentors and emerging researchers, working from institutions in Bangladesh and abroad."
       />
       <Wrap className="py-14 lg:py-20">
-        <Directory members={await getMembers()} />
+        <Directory members={members} />
       </Wrap>
     </>
   );

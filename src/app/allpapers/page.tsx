@@ -1,14 +1,10 @@
 import PaperBrowser from "@/components/papers/PaperBrowser";
 import { PageHeader, Wrap } from "@/components/ui/primitives";
 import { getAllPapers } from "@/lib/data";
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 
 export const revalidate = 60;
-export const metadata: Metadata = {
-  title: "Research Papers",
-  description: "Search published and ongoing research by Research Ustad members in one place.",
-  alternates: { canonical: "/allpapers" },
-};
+export const metadata = pageMeta("/allpapers");
 
 export default async function AllPapersPage() {
   return (

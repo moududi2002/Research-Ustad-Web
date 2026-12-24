@@ -4,13 +4,9 @@ import HeroFilm from "@/components/ui/HeroFilm";
 import { ButtonLink, PageHeader, Wrap } from "@/components/ui/primitives";
 import { contact } from "@/lib/site";
 import { Mail, MapPin, Phone } from "lucide-react";
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description: "Write to Research Ustad about research, mentorship, courses or collaboration.",
-  alternates: { canonical: "/contact" },
-};
+export const metadata = pageMeta("/contact");
 
 const ways = [
   { icon: Mail, label: "Email", value: contact.email, href: `mailto:${contact.email}` },

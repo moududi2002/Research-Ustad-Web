@@ -1,22 +1,20 @@
+import JsonLd from "@/components/ui/JsonLd";
 import { CourseCard, LeadCourse } from "@/components/courses/CoursePanels";
 import EventList from "@/components/events/EventList";
 import FilmBand from "@/components/ui/FilmBand";
 import { ButtonLink, Heading, PageHeader, Wrap } from "@/components/ui/primitives";
 import { getCourses, getEvents } from "@/lib/data";
-import type { Metadata } from "next";
+import { itemList, pageMeta } from "@/lib/seo";
 
 export const revalidate = 60;
-export const metadata: Metadata = {
-  title: "Events",
-  description: "Workshops, seminars and conferences organized by Research Ustad.",
-  alternates: { canonical: "/event" },
-};
+export const metadata = pageMeta("/event");
 
 export default async function EventsPage() {
   const [events, courses] = await Promise.all([getEvents(), getCourses()]);
   const open = courses.filter((course) => course.open);
   return (
     <>
+      <JsonLd data={itemList(events.map((event) => ({ name: event.title, path: `/event/${event.slug}` })))} />
       <PageHeader
         film="calendar"
         crumbs={[{ name: "News & Events" }, { name: "Events" }]}

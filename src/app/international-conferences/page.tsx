@@ -2,14 +2,10 @@ import PaperRow from "@/components/papers/PaperRow";
 import NoticeGallery from "@/components/notices/NoticeGallery";
 import { HeaderFigures, Heading, PageHeader, Wrap } from "@/components/ui/primitives";
 import { getConferences, getPublishedPapers } from "@/lib/data";
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 
 export const revalidate = 60;
-export const metadata: Metadata = {
-  title: "International Conferences",
-  description: "International conferences where Research Ustad members have presented their work.",
-  alternates: { canonical: "/international-conferences" },
-};
+export const metadata = pageMeta("/international-conferences");
 
 export default async function ConferencesPage() {
   const [items, papers] = await Promise.all([getConferences(), getPublishedPapers()]);

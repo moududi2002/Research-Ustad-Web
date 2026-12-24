@@ -1,11 +1,7 @@
 import ProgrammePage from "@/components/courses/ProgrammePage";
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Language",
-  description: "IELTS, PTE, academic writing and communication training from Research Ustad.",
-  alternates: { canonical: "/language" },
-};
+export const metadata = pageMeta("/language");
 
 export default function Page() {
   return (

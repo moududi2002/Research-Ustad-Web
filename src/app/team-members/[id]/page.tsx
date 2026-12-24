@@ -6,9 +6,10 @@ import HeroFilm from "@/components/ui/HeroFilm";
 import { Breadcrumbs, Wrap } from "@/components/ui/primitives";
 import { cn } from "@/lib/cn";
 import { getMember } from "@/lib/data";
-import { SITE_URL } from "@/lib/config";
 import { formatDate, plural, summary } from "@/lib/format";
+import type { MemberDetail } from "@/lib/types";
 import { roleOf } from "@/lib/people";
+import { absolute, organization, shareImage, shareMeta } from "@/lib/seo";
 import { ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -21,24 +22,31 @@ type Props = { params: Promise<{ id: string }> };
 export const revalidate = 60;
 export const generateStaticParams = async () => [];
 
+/** Role, workplace and papers in a sentence or two, as many as fit in a search result. */
+function introduction(member: MemberDetail) {
+  const place = member.institution && member.institution !== "Research Ustad" ? ` and ${member.position || "member"} at ${member.institution}` : "";
+  const facts = [
+    `${member.name}, ${roleOf(member)} at Research Ustad${place}.`,
+    member.interests.length > 0 && `Research interests: ${member.interests.slice(0, 4).join(", ")}.`,
+    member.papers.length > 1 ? `See ${member.papers.length} papers and the full profile.` : "See the full profile and research.",
+  ].filter(Boolean);
+  const all = facts.join(" ");
+  if (all.length <= 165) return all;
+  const short = `${facts[0]} ${facts[facts.length - 1]}`;
+  return short.length <= 165 ? short : summary(String(facts[0]));
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const member = await getMember(id);
   if (!member) return { title: "Member not found" };
-  return {
-    title: member.name,
-    description: summary(
-      [
-        `${member.name}, ${roleOf(member)} at Research Ustad`,
-        member.institution !== "Research Ustad" && member.institution,
-        member.papers.length > 0 && plural(member.papers.length, "paper"),
-        member.interests.length > 0 && `Research interests: ${member.interests.slice(0, 5).join(", ")}`,
-      ]
-        .filter(Boolean)
-        .join(". ")
-    ),
-    alternates: { canonical: `/team-members/${member.slug}` },
-  };
+  return shareMeta({
+    title: `${member.name}, ${roleOf(member)}`,
+    description: introduction(member),
+    path: `/team-members/${member.slug}`,
+    image: shareImage("member", member.slug),
+    type: "profile",
+  });
 }
 
 function Block({ title, children }: { title: string; children: ReactNode }) {
@@ -67,15 +75,22 @@ export default async function MemberPage({ params }: Props) {
     <>
       <JsonLd
         data={{
-          "@type": "Person",
-          name: member.name,
-          url: `${SITE_URL}/team-members/${member.slug}`,
-          image: member.photo,
-          jobTitle: roleOf(member),
-          worksFor: { "@type": "Organization", name: "Research Ustad", url: SITE_URL },
-          affiliation: member.institution ? { "@type": "Organization", name: member.institution } : undefined,
-          sameAs: member.links.map((link) => link.href),
-          knowsAbout: member.interests,
+          "@type": "ProfilePage",
+          url: absolute(`/team-members/${member.slug}`),
+          mainEntity: {
+            "@type": "Person",
+            "@id": absolute(`/team-members/${member.slug}#person`),
+            name: member.name,
+            url: absolute(`/team-members/${member.slug}`),
+            image: member.photo,
+            description: member.about ? summary(member.about, 300) : undefined,
+            jobTitle: roleOf(member),
+            memberOf: organization,
+            affiliation: member.institution ? { "@type": "Organization", name: member.institution } : undefined,
+            sameAs: member.links.length ? member.links.map((link) => link.href) : undefined,
+            knowsAbout: member.interests.length ? member.interests : undefined,
+            award: member.awards.length ? member.awards : undefined,
+          },
         }}
       />
       <header className="ru-dark relative overflow-hidden bg-ru-navy text-white">

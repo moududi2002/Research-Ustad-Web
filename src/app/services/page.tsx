@@ -4,14 +4,9 @@ import HoverFilm from "@/components/ui/HoverFilm";
 import { ButtonLink, PageHeader, Wrap } from "@/components/ui/primitives";
 import { services } from "@/lib/services";
 import { ArrowDown, Check } from "lucide-react";
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Services",
-  description:
-    "Mentorship and guidance from Research Ustad for research, theses, academic projects, lab reports and journal publication.",
-  alternates: { canonical: "/services" },
-};
+export const metadata = pageMeta("/services");
 
 const steps = [
   { name: "Choose a service", text: "Not sure which one fits? Pick the closest and explain in your own words." },

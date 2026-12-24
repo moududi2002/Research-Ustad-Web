@@ -1,14 +1,11 @@
 import PaperBrowser from "@/components/papers/PaperBrowser";
+import JsonLd from "@/components/ui/JsonLd";
 import { HeaderFigures, PageHeader, Wrap } from "@/components/ui/primitives";
 import { getPublishedPapers } from "@/lib/data";
-import type { Metadata } from "next";
+import { itemList, pageMeta } from "@/lib/seo";
 
 export const revalidate = 60;
-export const metadata: Metadata = {
-  title: "Publications",
-  description: "Journal articles, conference papers and book chapters published by Research Ustad members.",
-  alternates: { canonical: "/published" },
-};
+export const metadata = pageMeta("/published");
 
 export default async function PublishedPage() {
   const papers = await getPublishedPapers();
@@ -20,6 +17,7 @@ export default async function PublishedPage() {
   ].filter((item) => item.value !== "0");
   return (
     <>
+      <JsonLd data={itemList(papers.map((paper) => ({ name: paper.title, path: `/paper/${paper.slug}` })))} />
       <PageHeader
         film="stacks"
         crumbs={[{ name: "Publications" }]}

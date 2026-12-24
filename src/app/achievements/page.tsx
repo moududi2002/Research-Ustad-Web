@@ -1,14 +1,10 @@
 import NoticeGallery from "@/components/notices/NoticeGallery";
 import { HeaderFigures, PageHeader, Wrap } from "@/components/ui/primitives";
 import { getAchievements } from "@/lib/data";
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 
 export const revalidate = 60;
-export const metadata: Metadata = {
-  title: "Achievements",
-  description: "Awards, rankings, fellowships and journal acceptances earned by Research Ustad members.",
-  alternates: { canonical: "/achievements" },
-};
+export const metadata = pageMeta("/achievements");
 
 export default async function AchievementsPage() {
   const items = await getAchievements();

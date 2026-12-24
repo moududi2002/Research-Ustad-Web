@@ -3,13 +3,9 @@ import LegalPage, { type Point } from "@/components/legal/LegalPage";
 import { BookOpen, Calculator, CalendarDays, FileText } from "lucide-react";
 import RefundExample from "@/components/legal/RefundExample";
 import Link from "next/link";
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Return & Refund Policy",
-  description: "Refund rules for participants enrolled in paid courses offered by Research Ustad.",
-  alternates: { canonical: "/return-and-refund-policy" },
-};
+export const metadata = pageMeta("/return-and-refund-policy");
 
 const points: Point[] = [
   { icon: CalendarDays, title: "Seven days to ask", text: "Request a refund within seven calendar days from the date of the first scheduled class.", section: "section-2" },

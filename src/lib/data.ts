@@ -98,6 +98,9 @@ function withSlugs<T extends { id: string }>(records: T[], nameOf: (record: T) =
   return records.map((record) => ({ ...record, slug: slugs.get(record.id)! }));
 }
 
+/** Last change of a record, for the sitemap and search engines. */
+const changed = (record: any): string | undefined => (Number.isNaN(Date.parse(record?.updatedAt)) ? undefined : record.updatedAt);
+
 /** Finds a record by its address or, for links made before names were used, by its id. */
 async function locate(key: string, records: { id: string; slug: string }[], path: string) {
   const wanted = key.toLowerCase();
@@ -152,6 +155,7 @@ const toPaper = (paper: any): Paper => {
     link,
     doi: link?.match(/doi\.org\/(10\.\S+)/i)?.[1],
     fields: fieldsOf([paper.title, paper.researchArea, ...array(paper.keywords)].map(clean).join(" ")),
+    updated: changed(paper),
   };
 };
 
@@ -338,6 +342,7 @@ const toCourse = (course: any, programmes: Programme[]): Omit<Course, "slug"> =>
     regularFee: settings && settings.regularFee > settings.fee ? formatFee(settings.regularFee) : "",
     lowerFeeUntil: settings && settings.regularFee > settings.fee ? settings.earlyBirdEndsAt : undefined,
     certificate: Boolean(course.certificate),
+    updated: changed(course),
   };
 };
 
@@ -389,6 +394,7 @@ const toEvent = (event: any): Omit<EventItem, "slug"> => ({
   location: clean(event.location),
   image: image(event.imageUrl),
   fee: formatFee(event.registrationFee),
+  updated: changed(event),
 });
 
 export const getEvents = cache(async (): Promise<EventItem[]> =>
@@ -427,6 +433,7 @@ function toPost(post: any): Omit<Post, "slug"> {
     date: post.publishedDate || post.createdAt,
     image: image(post.imageUrl),
     excerpt: text.length <= 220 ? text : `${text.slice(0, 220).replace(/\s+\S*$/, "")}…`,
+    updated: changed(post),
   };
 }
 

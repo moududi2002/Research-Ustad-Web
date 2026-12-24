@@ -7,7 +7,7 @@ import { buttonClass, FactList, Heading, PageHeader, Wrap } from "@/components/u
 import { courseFacts, openFirst } from "@/lib/courses";
 import { getCourse, getCourses } from "@/lib/data";
 import { formatDate, plural, summary } from "@/lib/format";
-import { SITE_URL } from "@/lib/config";
+import { absolute, isOnline, languages, offer, organization, shareImage, shareMeta } from "@/lib/seo";
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -23,12 +23,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const course = await getCourse(id);
   if (!course) return { title: "Course not found" };
-  return {
+  return shareMeta({
     title: course.title,
-    description: summary(course.description),
-    alternates: { canonical: `/course/${course.slug}` },
-    openGraph: course.image ? { title: course.title, images: [course.image] } : undefined,
-  };
+    description: summary(course.description) || `${course.title}: fee, dates and enrolment for this course from Research Ustad.`,
+    path: `/course/${course.slug}`,
+    image: shareImage("course", course.slug),
+  });
 }
 
 export default async function CoursePage({ params }: Props) {
@@ -39,6 +39,7 @@ export default async function CoursePage({ params }: Props) {
   if (course.slug !== id) permanentRedirect(`/course/${course.slug}`);
 
   const { open } = course;
+  const teachers = course.instructors.filter((person) => person.name !== "Research Ustad");
   const others = openFirst((await getCourses()).filter((other) => other.id !== course.id)).slice(0, 2);
   const seatsLeft = course.capacity - course.students;
   const [intro, ...more] = course.description.split(/\n+/).filter(Boolean);
@@ -49,11 +50,23 @@ export default async function CoursePage({ params }: Props) {
         data={{
           "@type": "Course",
           name: course.title,
-          description: summary(course.description, 300),
-          url: `${SITE_URL}/course/${course.slug}`,
-          image: course.image,
-          inLanguage: course.language || undefined,
-          provider: { "@type": "Organization", name: "Research Ustad", url: SITE_URL },
+          description: summary(course.description, 300) || course.title,
+          url: absolute(`/course/${course.slug}`),
+          image: course.image ?? absolute(shareImage("course", course.slug)),
+          inLanguage: languages(course.language),
+          provider: organization,
+          offers: offer(course.fee, course.enrollLink ?? absolute(`/course/${course.slug}`), open),
+          teaches: course.outcomes.length ? course.outcomes : undefined,
+          coursePrerequisites: course.requirements.length ? course.requirements : undefined,
+          hasCourseInstance: {
+            "@type": "CourseInstance",
+            courseMode: course.location ? (isOnline(course.location) ? "Online" : "Onsite") : undefined,
+            startDate: course.startDate,
+            location: course.location && !isOnline(course.location) ? { "@type": "Place", name: course.location } : undefined,
+            instructor: teachers.length
+              ? teachers.map((person) => ({ "@type": "Person", name: person.name, url: person.slug ? absolute(`/team-members/${person.slug}`) : undefined }))
+              : undefined,
+          },
         }}
       />
       <PageHeader

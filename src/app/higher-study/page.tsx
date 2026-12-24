@@ -1,11 +1,7 @@
 import ProgrammePage from "@/components/courses/ProgrammePage";
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Higher Study",
-  description: "Guidance on international education and scholarships from Research Ustad.",
-  alternates: { canonical: "/higher-study" },
-};
+export const metadata = pageMeta("/higher-study");
 
 export default function Page() {
   return (

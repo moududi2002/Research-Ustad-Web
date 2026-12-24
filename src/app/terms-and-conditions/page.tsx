@@ -2,13 +2,9 @@ import GatewayCharges from "@/components/legal/GatewayCharges";
 import LegalPage, { type Point } from "@/components/legal/LegalPage";
 import { ClipboardCheck, Milestone, PenLine, Scale } from "lucide-react";
 import Link from "next/link";
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Terms & Conditions",
-  description: "Terms governing the use of the Research Ustad website, courses, research activities, mentorship and appointments.",
-  alternates: { canonical: "/terms-and-conditions" },
-};
+export const metadata = pageMeta("/terms-and-conditions");
 
 const points: Point[] = [
   { icon: ClipboardCheck, title: "Confirming a place", text: "Sending a form does not by itself confirm a place. It may wait for an eligibility review, a free seat or a verified payment.", section: "section-4" },

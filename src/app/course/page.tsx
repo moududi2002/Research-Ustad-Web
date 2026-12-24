@@ -1,22 +1,20 @@
 import CourseList from "@/components/courses/CourseList";
 import Programmes from "@/components/courses/Programmes";
 import FilmBand from "@/components/ui/FilmBand";
+import JsonLd from "@/components/ui/JsonLd";
 import { ButtonLink, PageHeader, Wrap } from "@/components/ui/primitives";
 import { openFirst } from "@/lib/courses";
 import { getCourses } from "@/lib/data";
-import type { Metadata } from "next";
+import { itemList, pageMeta } from "@/lib/seo";
 
 export const revalidate = 60;
-export const metadata: Metadata = {
-  title: "Courses and Workshops",
-  description: "Research training from Research Ustad: courses and workshops on research methods, academic writing and publishing.",
-  alternates: { canonical: "/course" },
-};
+export const metadata = pageMeta("/course");
 
 export default async function CoursesPage() {
   const courses = openFirst(await getCourses());
   return (
     <>
+      <JsonLd data={itemList(courses.map((course) => ({ name: course.title, path: `/course/${course.slug}` })))} />
       <PageHeader
         film="book"
         crumbs={[{ name: "Academy" }, { name: "Courses and workshops" }]}

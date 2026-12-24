@@ -1,11 +1,7 @@
 import ProgrammePage from "@/components/courses/ProgrammePage";
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Trending Skills",
-  description: "Training in cybersecurity, AI, data science and large language models from Research Ustad.",
-  alternates: { canonical: "/trending" },
-};
+export const metadata = pageMeta("/trending");
 
 export default function Page() {
   return (

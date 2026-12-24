@@ -12,15 +12,10 @@ import {
   getPublishedPapers,
 } from "@/lib/data";
 import { officersOf } from "@/lib/people";
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 
 export const revalidate = 60;
-export const metadata: Metadata = {
-  title: "About Us",
-  description:
-    "Research Ustad's mission, vision, leadership and commitment to responsible research, mentorship and academic development.",
-  alternates: { canonical: "/about-us" },
-};
+export const metadata = pageMeta("/about-us");
 
 const missionPoints = [
   "Promote research culture, scientific curiosity and critical thinking.",

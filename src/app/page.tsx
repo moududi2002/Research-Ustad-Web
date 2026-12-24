@@ -18,14 +18,17 @@ import {
   getPublishedPapers,
 } from "@/lib/data";
 import JsonLd from "@/components/ui/JsonLd";
-import { SITE_URL } from "@/lib/config";
 import type { Metadata } from "next";
+import { homeDescription, homeTitle } from "@/lib/pages";
+import { organizationFull, website } from "@/lib/seo";
 import { eventStatus } from "@/lib/format";
-import { contact } from "@/lib/site";
 
 // Every number and list on this page comes from the dashboard and is read again each minute.
 export const revalidate = 60;
-export const metadata: Metadata = { alternates: { canonical: "/" } };
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  openGraph: { siteName: "Research Ustad", locale: "en_US", type: "website", url: "/", title: homeTitle, description: homeDescription, images: "/opengraph-image.png" },
+};
 
 export default async function HomePage() {
   const [papers, ongoing, members, courses, achievements, conferences, events, posts] = await Promise.all([
@@ -56,19 +59,8 @@ export default async function HomePage() {
 
   return (
     <>
-      <JsonLd
-        data={{
-          "@type": "ResearchOrganization",
-          name: "Research Ustad",
-          url: SITE_URL,
-          logo: `${SITE_URL}/brand/logo.png`,
-          slogan: "Empowering Minds. Advancing Research. Shaping Tomorrow.",
-          email: contact.email,
-          telephone: contact.whatsapp,
-          address: { "@type": "PostalAddress", addressLocality: "Dhaka", addressCountry: "BD" },
-          sameAs: [contact.facebook, contact.linkedin, contact.youtube],
-        }}
-      />
+      <JsonLd data={organizationFull} />
+      <JsonLd data={website} />
       <Hero />
       <Introduction
         totals={{

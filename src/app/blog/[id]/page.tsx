@@ -3,8 +3,8 @@ import PostCard from "@/components/blog/PostCard";
 import JsonLd from "@/components/ui/JsonLd";
 import { MoreLink, PageHeader, Wrap } from "@/components/ui/primitives";
 import { getPost, getPosts, memberPath } from "@/lib/data";
-import { SITE_URL } from "@/lib/config";
 import { formatDate, summary } from "@/lib/format";
+import { absolute, organization, shareImage, shareMeta } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -19,18 +19,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const post = await getPost(id);
   if (!post) return { title: "Article not found" };
-  return {
+  return shareMeta({
     title: post.title,
-    description: summary(post.excerpt),
-    alternates: { canonical: `/blog/${post.slug}` },
-    openGraph: {
-      type: "article",
-      title: post.title,
-      description: post.excerpt,
-      publishedTime: post.date,
-      images: post.image ? [post.image] : undefined,
-    },
-  };
+    description: summary(post.excerpt) || `${post.title}, an article from Research Ustad.`,
+    path: `/blog/${post.slug}`,
+    image: shareImage("blog", post.slug),
+    type: "article",
+    published: post.date,
+    changed: post.updated,
+    authors: post.author ? [post.author] : undefined,
+  });
 }
 
 export default async function PostPage({ params }: Props) {
@@ -48,12 +46,18 @@ export default async function PostPage({ params }: Props) {
         data={{
           "@type": "BlogPosting",
           headline: post.title,
-          description: summary(post.excerpt),
-          url: `${SITE_URL}/blog/${post.slug}`,
-          image: post.image,
+          description: summary(post.excerpt) || undefined,
+          url: absolute(`/blog/${post.slug}`),
+          mainEntityOfPage: absolute(`/blog/${post.slug}`),
+          image: post.image ?? absolute(shareImage("blog", post.slug)),
           datePublished: post.date,
-          author: post.author ? { "@type": "Person", name: post.author } : undefined,
-          publisher: { "@type": "Organization", name: "Research Ustad", url: SITE_URL },
+          dateModified: post.updated,
+          inLanguage: "en",
+          articleSection: post.category || undefined,
+          author: post.author
+            ? { "@type": "Person", name: post.author, url: post.authorId ? absolute(await memberPath(post.authorId)) : undefined }
+            : organization,
+          publisher: organization,
         }}
       />
       <PageHeader
