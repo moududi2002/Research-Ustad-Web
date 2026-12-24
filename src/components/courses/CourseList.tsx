@@ -43,7 +43,7 @@ export default function CourseList({ courses }: { courses: Course[] }) {
       <div key={category} className="ru-pop">
         {lead && <LeadCourse course={lead} heading="h2" />}
         {others.length > 0 && (
-          <ul className={cn("mt-5 grid gap-5 md:grid-cols-2", others.length > 2 && "xl:grid-cols-3")}>
+          <ul className={cn("mt-5 grid gap-5 md:grid-cols-2", others.length > 2 && others.length !== 4 && "xl:grid-cols-3")}>
             {others.map((course) => (
               <li key={course.id}>
                 <CourseCard course={course} heading="h2" />

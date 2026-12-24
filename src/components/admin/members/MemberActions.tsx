@@ -4,6 +4,7 @@ import { changeMemberRole, countOwnedPapers, deleteMember } from "@/lib/admin/ac
 import { plural } from "@/lib/format";
 import { useEffect, useState, useTransition } from "react";
 import ConfirmDialog from "../ConfirmDialog";
+import { isLeaving } from "../leaving";
 import { useToast } from "../Toaster";
 import { actionClass, Panel } from "../ui";
 
@@ -33,8 +34,7 @@ export default function MemberActions({ id, name, role, own }: { id: string; nam
         setAsking(null);
       } catch (problem) {
         // After deleting, the server leads back to the list of members
-        const leaving = String((problem as { digest?: string })?.digest ?? "").startsWith("NEXT_REDIRECT");
-        if (!leaving) return setError("The server could not be reached. Check your connection and try again.");
+        if (!isLeaving(problem)) return setError("The server could not be reached. Check your connection and try again.");
         toast({ ok: true, message: `${name} was deleted.` });
         throw problem;
       }

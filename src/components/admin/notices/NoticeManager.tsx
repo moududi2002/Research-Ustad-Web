@@ -6,14 +6,13 @@ import type { AdminNotice, NoticeInput, NoticeKind } from "@/lib/admin/types";
 import { cn } from "@/lib/cn";
 import { cleanNotice, formatDate, oneLine, plural } from "@/lib/format";
 import { ArrowUpDown, Pencil, Plus, Trash2, X } from "lucide-react";
-import Image from "next/image";
 import { useEffect, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import ConfirmDialog from "../ConfirmDialog";
 import { AreaField, Choice, TextField } from "../fields";
 import OrderBar from "../OrderBar";
 import PhotoField from "../PhotoField";
+import Picture from "../Picture";
 import SortableList, { inOrderOf } from "../SortableList";
-import { isForeign } from "../Thumb";
 import { useToast } from "../Toaster";
 import { actionClass, PageTitle, Panel } from "../ui";
 
@@ -141,15 +140,6 @@ const IconButton = ({ label, title, onClick, children }: { label: string; title:
   </button>
 );
 
-function Picture({ src, className }: { src: string; className?: string }) {
-  const [failed, setFailed] = useState(false);
-  return (
-    <span className={cn("relative block shrink-0 overflow-hidden bg-[#e6eef8]", className)}>
-      {src && !failed && <Image src={src} alt="" fill sizes="160px" unoptimized={isForeign(src)} onError={() => setFailed(true)} className="object-cover" />}
-    </span>
-  );
-}
-
 function Arrange({ kind, items, onDone }: { kind: NoticeKind; items: AdminNotice[]; onDone: () => void }) {
   const [chosen, setChosen] = useState<string[]>([]);
   const order = chosen.length ? inOrderOf(items, chosen) : items;
@@ -187,7 +177,7 @@ function NoticeForm({
     title: item?.title ?? "",
     description: item?.description ?? "",
     imageUrl: item?.image ?? "",
-    place: "last",
+    place: "first",
   });
   const [photoBusy, setPhotoBusy] = useState(false);
   const [error, setError] = useState("");
@@ -241,11 +231,11 @@ function NoticeForm({
         {!item && (
           <Choice
             label="Place in the list"
-            value={input.place ?? "last"}
+            value={input.place ?? "first"}
             onChange={(place) => set({ place })}
             options={[
-              { value: "last", name: "Last" },
               { value: "first", name: "First" },
+              { value: "last", name: "Last" },
             ]}
           />
         )}

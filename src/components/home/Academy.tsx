@@ -3,13 +3,13 @@ import Programmes from "@/components/courses/Programmes";
 import { Heading, Wrap } from "@/components/ui/primitives";
 import Poster from "@/components/ui/Poster";
 import Reveal from "@/components/ui/Reveal";
-import { courseFacts, isOpen } from "@/lib/courses";
+import { courseFacts, openFirst } from "@/lib/courses";
 import type { Course } from "@/lib/types";
 import Link from "next/link";
 
 export default function Academy({ courses }: { courses: Course[] }) {
   // Courses that can still be joined come first.
-  const [lead, ...others] = [...courses].sort((a, b) => Number(isOpen(b)) - Number(isOpen(a))).slice(0, 3);
+  const [lead, ...others] = openFirst(courses).slice(0, 3);
   return (
     <section id="services" className="py-20 lg:py-28">
       <Wrap>
@@ -29,7 +29,7 @@ export default function Academy({ courses }: { courses: Course[] }) {
               <article key={course.id} className="group grid bg-ru-mist sm:grid-cols-[13rem_minmax(0,1fr)] lg:grid-cols-[11rem_minmax(0,1fr)] xl:grid-cols-[13rem_minmax(0,1fr)]">
                 <Link href={`/course/${course.slug}`} tabIndex={-1} aria-hidden>
                   <Poster
-                    src={course.image}
+                    src={course.image} instead="book"
                     alt=""
                     sizes="(max-width: 640px) 92vw, 210px"
                     className="aspect-[16/10] bg-[#dbe6f3] sm:aspect-auto sm:h-full sm:min-h-[12rem]"

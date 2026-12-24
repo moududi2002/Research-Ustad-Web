@@ -1,6 +1,6 @@
 import Poster from "@/components/ui/Poster";
 import { ButtonLink } from "@/components/ui/primitives";
-import { courseFacts, isOpen } from "@/lib/courses";
+import { courseFacts } from "@/lib/courses";
 import { oneLine } from "@/lib/format";
 import type { Course } from "@/lib/types";
 import Link from "next/link";
@@ -11,15 +11,15 @@ export function LeadCourse({ course, heading: Title = "h3" }: { course: Course; 
     <article className="group grid border-t-[3px] border-ru-gold bg-ru-mist lg:grid-cols-12">
       <Link href={`/course/${course.slug}`} className="block lg:col-span-7" tabIndex={-1} aria-hidden>
         <Poster
-          src={course.image}
+          src={course.image} instead="book"
           alt=""
           sizes="(max-width: 1024px) 92vw, 760px"
           className="aspect-[3/2] bg-[#dbe6f3] lg:aspect-auto lg:h-full lg:min-h-[30rem] [&_img]:p-4 sm:[&_img]:p-8"
         />
       </Link>
       <div className="p-7 sm:p-10 lg:col-span-5 lg:self-center lg:p-12">
-        <p className={isOpen(course) ? "mb-3 font-semibold text-ru-gold-ink" : "mb-3 font-semibold text-ru-muted"}>
-          {isOpen(course) ? "Enrolment open" : "Enrolment closed"}
+        <p className={course.open ? "mb-3 font-semibold text-ru-gold-ink" : "mb-3 font-semibold text-ru-muted"}>
+          {course.enrolment}
         </p>
         <Title className="font-ru-display text-[clamp(1.5rem,1.2rem+1.2vw,2.1rem)] leading-tight tracking-[-0.02em] text-ru-navy">
           <Link href={`/course/${course.slug}`} className="ru-hoverline">
@@ -49,15 +49,15 @@ export function CourseCard({ course, heading: Title = "h3" }: { course: Course; 
     <article className="group flex h-full flex-col bg-ru-mist">
       <Link href={`/course/${course.slug}`} tabIndex={-1} aria-hidden className="block">
         <Poster
-          src={course.image}
+          src={course.image} instead="book"
           alt=""
           sizes="(max-width: 1024px) 92vw, 620px"
           className="aspect-[16/10] bg-[#dbe6f3] [&_img]:p-4 sm:[&_img]:p-6"
         />
       </Link>
       <div className="flex grow flex-col p-6 sm:p-8">
-        <p className={isOpen(course) ? "text-[0.9375rem] font-semibold text-ru-gold-ink" : "text-[0.9375rem] font-semibold text-ru-muted"}>
-          {isOpen(course) ? "Enrolment open" : "Enrolment closed"}
+        <p className={course.open ? "text-[0.9375rem] font-semibold text-ru-gold-ink" : "text-[0.9375rem] font-semibold text-ru-muted"}>
+          {course.enrolment}
         </p>
         <Title className="mt-2 font-ru-display text-[clamp(1.25rem,1.1rem+0.6vw,1.6rem)] leading-snug tracking-[-0.015em] text-ru-navy">
           <Link href={`/course/${course.slug}`} className="ru-hoverline">

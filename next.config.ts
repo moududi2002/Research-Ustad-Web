@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "api.researchustad.org" },
       { protocol: "https", hostname: "researchustad.org" },
       { protocol: "https", hostname: "www.researchustad.org" },
+      { protocol: "https", hostname: "workshop.researchustad.org" },
       { protocol: "https", hostname: "res.cloudinary.com" },
       { protocol: "https", hostname: "i.ibb.co" },
       { protocol: "https", hostname: "i.ibb.co.com" },

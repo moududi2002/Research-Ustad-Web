@@ -53,6 +53,86 @@ export interface NoticeInput {
   place?: string;
 }
 
+/** Someone who can be chosen as a teacher or speaker. */
+export interface Candidate {
+  key: string;
+  name: string;
+  photo?: string;
+  about: string;
+  /** Set for members of the team; their course page entry then follows the profile. */
+  memberId?: string;
+}
+
+/** A teacher or speaker as the course or event form holds it. */
+export interface ChosenPerson {
+  name: string;
+  imageUrl: string;
+  about: string;
+  memberId?: string;
+  experience?: string;
+}
+
+/** One row of the course and event lists. */
+export interface AdminItem {
+  id: string;
+  title: string;
+  image: string;
+  facts: string[];
+  state: string;
+  /** Joinable now, or still to come. */
+  active: boolean;
+}
+
+export interface CourseInput {
+  title: string;
+  category: string;
+  description: string;
+  imageUrl: string;
+  workshopKey: string;
+  isFree: boolean;
+  fee: string;
+  startDate: string;
+  deadline: string;
+  /** "dates" follows the dates; the other two are set by hand. */
+  enrolment: "dates" | "open" | "closed";
+  completed: boolean;
+  enrollLink: string;
+  students: string;
+  capacity: string;
+  duration: string;
+  language: string;
+  level: string;
+  location: string;
+  offlineLocation: string;
+  certificate: boolean;
+  lifetimeAccess: boolean;
+  outcomes: string[];
+  requirements: string[];
+  teachers: ChosenPerson[];
+  place?: string;
+}
+
+export interface EventInput {
+  title: string;
+  description: string;
+  imageUrl: string;
+  startDate: string;
+  endDate: string;
+  location: string;
+  registrationLink: string;
+  fee: string;
+  capacity: string;
+  agenda: string;
+  speakers: ChosenPerson[];
+  place?: string;
+}
+
+export interface Category {
+  id: string;
+  name: string;
+  courses: number;
+}
+
 export interface Waiting {
   id: string;
   kind: "paper" | "blog";

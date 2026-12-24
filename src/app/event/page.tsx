@@ -2,7 +2,6 @@ import { CourseCard, LeadCourse } from "@/components/courses/CoursePanels";
 import EventList from "@/components/events/EventList";
 import FilmBand from "@/components/ui/FilmBand";
 import { ButtonLink, Heading, PageHeader, Wrap } from "@/components/ui/primitives";
-import { isOpen } from "@/lib/courses";
 import { getCourses, getEvents } from "@/lib/data";
 import type { Metadata } from "next";
 
@@ -15,7 +14,7 @@ export const metadata: Metadata = {
 
 export default async function EventsPage() {
   const [events, courses] = await Promise.all([getEvents(), getCourses()]);
-  const open = courses.filter(isOpen);
+  const open = courses.filter((course) => course.open);
   return (
     <>
       <PageHeader

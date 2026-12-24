@@ -3,9 +3,10 @@ import Portrait from "@/components/ui/Portrait";
 import Poster from "@/components/ui/Poster";
 import { buttonClass, FactList, PageHeader, Wrap } from "@/components/ui/primitives";
 import { getEvent } from "@/lib/data";
-import { eventStatus, formatDateRange, plural, summary } from "@/lib/format";
+import { eventStatus, formatDateRange, formatTime, plural, summary } from "@/lib/format";
 import { SITE_URL } from "@/lib/config";
 import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 
@@ -67,14 +68,14 @@ export default async function EventPage({ params }: Props) {
             ? "This event has ended"
             : status === "ongoing"
               ? "Happening now"
-              : formatDateRange(event.startDate, event.endDate)
+              : formatDateRange(event.startDate, event.endDate) || "Date to be announced"
         }
         title={event.title}
       />
       <Wrap className="grid gap-x-16 gap-y-14 py-14 lg:grid-cols-12 lg:py-20">
         <aside className="lg:order-2 lg:col-span-5 xl:col-span-4 xl:col-start-9">
           <div className="border-t-[3px] border-ru-gold bg-ru-mist p-5 sm:p-7 lg:sticky lg:top-28">
-            <Poster src={event.image} alt={`Poster for ${event.title}`} sizes="(max-width: 1024px) 92vw, 440px" className="-mx-5 -mt-5 aspect-[3/2] bg-[#dbe6f3] sm:-mx-7 sm:-mt-7" />
+            <Poster src={event.image} instead="calendar" alt={`Poster for ${event.title}`} sizes="(max-width: 1024px) 92vw, 440px" className="-mx-5 -mt-5 aspect-[3/2] bg-[#dbe6f3] sm:-mx-7 sm:-mt-7" />
             {status === "upcoming" && event.registrationLink && (
               <a href={event.registrationLink} target="_blank" rel="noopener noreferrer" className={buttonClass("navy", "mt-6 w-full")}>
                 Register
@@ -91,6 +92,7 @@ export default async function EventPage({ params }: Props) {
               className="mt-7"
               items={[
                 { label: "Date", value: formatDateRange(event.startDate, event.endDate) },
+                { label: "Time", value: event.startDate && `${formatTime(event.startDate)}, Bangladesh time` },
                 { label: "Length", value: event.minutes > 0 && length(event.minutes) },
                 { label: "Location", value: event.location },
                 { label: "Fee", value: event.fee },
@@ -120,8 +122,16 @@ export default async function EventPage({ params }: Props) {
                   <li key={person.name} className="flex gap-6 bg-ru-mist p-5 sm:p-6">
                     <Portrait src={person.photo} name={person.name} sizes="112px" className="w-24 shrink-0 self-start sm:w-28" />
                     <div>
-                      <p className="ru-h3 text-ru-navy">{person.name}</p>
-                      <p className="mt-2 whitespace-pre-line text-ru-muted">{person.bio}</p>
+                      <p className="ru-h3 text-ru-navy">
+                        {person.slug ? (
+                          <Link href={`/team-members/${person.slug}`} className="ru-link">
+                            {person.name}
+                          </Link>
+                        ) : (
+                          person.name
+                        )}
+                      </p>
+                      <p className="mt-2 whitespace-pre-line text-ru-muted">{person.about}</p>
                     </div>
                   </li>
                 ))}

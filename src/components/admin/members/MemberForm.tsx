@@ -4,10 +4,11 @@ import { FormMessage } from "@/components/ui/FormMessage";
 import { createMember, updateMember } from "@/lib/admin/actions";
 import type { MemberInput } from "@/lib/admin/types";
 import { roles } from "@/lib/people";
-import { ChevronDown, Copy, Plus, RefreshCw, Trash2 } from "lucide-react";
-import Link from "next/link";
+import { Copy, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
+import AddedNote from "../AddedNote";
 import { AreaField, Choice, SelectField, TagField, TextField } from "../fields";
+import More from "../More";
 import PhotoField from "../PhotoField";
 import { useToast } from "../Toaster";
 import { actionClass, Panel } from "../ui";
@@ -52,22 +53,7 @@ export function NewMember({ designations }: { designations: string[] }) {
   const top = useRef<HTMLDivElement>(null);
   return (
     <div ref={top} className="scroll-mt-24">
-      {added.length > 0 && (
-        <div className="ru-pop mb-6 border-l-[3px] border-ru-gold bg-white px-5 py-4">
-          <p className="font-semibold text-ru-navy">
-            Added now: {added.length}. The form is ready for the next member.
-          </p>
-          <ul className="mt-1 flex flex-wrap gap-x-5 gap-y-1">
-            {added.map((member) => (
-              <li key={member.id}>
-                <Link href={`/admin/dashboard/members/${member.id}`} className="ru-link text-ru-gold-ink">
-                  {member.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <AddedNote added={added} one="member" href="/admin/dashboard/members" />
       <MemberForm
         key={round}
         focus={round > 0}
@@ -307,20 +293,6 @@ const IconButton = ({ label, onClick, children }: { label: string; onClick: () =
     {children}
   </button>
 );
-
-/** Optional fields, folded away while adding so the short form stays short. */
-function More({ title, open, children }: { title: string; open: boolean; children: ReactNode }) {
-  return (
-    <details open={open} className="group border border-ru-line bg-white">
-      <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 px-5 hover:bg-[#f7faff] sm:px-7 [&::-webkit-details-marker]:hidden">
-        <span className="text-[1.125rem] font-bold text-ru-navy">{title}</span>
-        <span className="text-[0.9375rem] text-ru-muted">Optional</span>
-        <ChevronDown aria-hidden className="ml-auto size-5 text-ru-navy transition-transform duration-300 group-open:rotate-180" />
-      </summary>
-      <div className="px-5 pb-7 pt-2 sm:px-7">{children}</div>
-    </details>
-  );
-}
 
 function Study({ value, onChange }: { value: MemberInput["CurrentInstitutionAcademic"]; onChange: (value: MemberInput["CurrentInstitutionAcademic"]) => void }) {
   return (

@@ -1,10 +1,10 @@
 import BackLink from "@/components/admin/BackLink";
 import MemberActions from "@/components/admin/members/MemberActions";
 import { MemberForm } from "@/components/admin/members/MemberForm";
-import { actionClass, PageTitle } from "@/components/admin/ui";
+import { PageTitle } from "@/components/admin/ui";
+import ViewLink from "@/components/admin/ViewLink";
 import { session } from "@/lib/admin/api";
 import { getAdminMembers, getMemberForEdit } from "@/lib/admin/data";
-import { ExternalLink } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -19,11 +19,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     <>
       <BackLink href="/admin/dashboard/members">Team members</BackLink>
       <PageTitle title={member.name} text={member.email}>
-        <a href={`/team-members/${id}`} target="_blank" className={actionClass("line")}>
-          <ExternalLink aria-hidden className="size-4.5" />
-          View public profile
-          <span className="sr-only">(opens in a new tab)</span>
-        </a>
+        <ViewLink href={`/team-members/${id}`}>View public profile</ViewLink>
       </PageTitle>
       <MemberForm id={id} initial={input} designations={[...new Set(items.map((item) => item.designation))]} />
       <div className="mt-10">

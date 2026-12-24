@@ -4,11 +4,12 @@ import JsonLd from "@/components/ui/JsonLd";
 import Portrait from "@/components/ui/Portrait";
 import Poster from "@/components/ui/Poster";
 import { buttonClass, FactList, Heading, PageHeader, Wrap } from "@/components/ui/primitives";
-import { courseFacts, isOpen } from "@/lib/courses";
+import { courseFacts, openFirst } from "@/lib/courses";
 import { getCourse, getCourses } from "@/lib/data";
-import { plural, summary } from "@/lib/format";
+import { formatDate, plural, summary } from "@/lib/format";
 import { SITE_URL } from "@/lib/config";
 import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 
@@ -37,12 +38,9 @@ export default async function CoursePage({ params }: Props) {
   // Addresses with the id lead to the one with the title
   if (course.slug !== id) permanentRedirect(`/course/${course.slug}`);
 
-  const open = isOpen(course);
-  const others = (await getCourses())
-    .filter((other) => other.id !== course.id)
-    .sort((a, b) => Number(isOpen(b)) - Number(isOpen(a)))
-    .slice(0, 2);
-  const seatsLeft = course.capacity - course.enrolled;
+  const { open } = course;
+  const others = openFirst((await getCourses()).filter((other) => other.id !== course.id)).slice(0, 2);
+  const seatsLeft = course.capacity - course.students;
   const [intro, ...more] = course.description.split(/\n+/).filter(Boolean);
 
   return (
@@ -62,7 +60,7 @@ export default async function CoursePage({ params }: Props) {
         film="book"
         size="title"
         crumbs={[{ name: "Academy", href: "/course" }, { name: course.title }]}
-        kicker={open ? "Enrolment open" : "Enrolment closed"}
+        kicker={course.enrolment}
         title={course.title}
         lead={intro}
       />
@@ -70,8 +68,21 @@ export default async function CoursePage({ params }: Props) {
       <Wrap className="grid gap-x-16 gap-y-14 py-14 lg:grid-cols-12 lg:py-20">
         <aside className="lg:order-2 lg:col-span-5 xl:col-span-4 xl:col-start-9">
           <div className="border-t-[3px] border-ru-gold bg-ru-mist p-5 sm:p-7 lg:sticky lg:top-28">
-            <Poster src={course.image} alt={`Poster for ${course.title}`} sizes="(max-width: 1024px) 92vw, 440px" className="-mx-5 -mt-5 aspect-[3/2] bg-[#dbe6f3] sm:-mx-7 sm:-mt-7" />
-            <p className="mt-7 font-ru-display text-[2rem] leading-none tracking-[-0.03em] text-ru-navy">{course.fee}</p>
+            <Poster src={course.image} instead="book" alt={`Poster for ${course.title}`} sizes="(max-width: 1024px) 92vw, 440px" className="-mx-5 -mt-5 aspect-[3/2] bg-[#dbe6f3] sm:-mx-7 sm:-mt-7" />
+            {course.fee && (
+              <p className="mt-7 flex flex-wrap items-baseline gap-x-3.5 font-ru-display text-[2rem] leading-none tracking-[-0.03em] text-ru-navy">
+                {course.fee}
+                {course.regularFee && (
+                  <s className="text-[1.125rem] text-ru-muted">
+                    <span className="sr-only">instead of </span>
+                    {course.regularFee}
+                  </s>
+                )}
+              </p>
+            )}
+            {open && course.lowerFeeUntil && (
+              <p className="mt-2.5 text-[0.9375rem] text-ru-muted">This fee applies until {formatDate(course.lowerFeeUntil)}.</p>
+            )}
             {open && course.enrollLink ? (
               <a href={course.enrollLink} target="_blank" rel="noopener noreferrer" className={buttonClass("navy", "group mt-5 w-full")}>
                 Enrol now
@@ -80,7 +91,11 @@ export default async function CoursePage({ params }: Props) {
               </a>
             ) : (
               <p className="mt-4 text-ru-muted">
-                {open ? "Enrolment opens soon. Contact us to be told when it does." : "This course is no longer taking new participants."}
+                {open
+                  ? "Contact us to join this course."
+                  : / opens /.test(course.enrolment)
+                    ? `${course.enrolment}. Contact us to be told when it does.`
+                    : "This course is no longer taking new participants."}
               </p>
             )}
             {open && course.capacity > 0 && seatsLeft > 0 && (
@@ -88,8 +103,20 @@ export default async function CoursePage({ params }: Props) {
                 {plural(seatsLeft, "seat")} left of {course.capacity}
               </p>
             )}
+            {course.detailsLink && (
+              <a
+                href={course.detailsLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 inline-flex min-h-11 items-center gap-2 text-[0.9375rem] font-semibold text-ru-gold-ink"
+              >
+                <span className="ru-link">Full details on the workshop site</span>
+                <ArrowUpRight aria-hidden className="size-4" />
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
+            )}
             <FactList
-              className="mt-7"
+              className="mt-5"
               items={[
                 ...courseFacts(course).filter((fact) => fact.label !== "Fee"),
                 { label: "Level", value: course.level },
@@ -138,13 +165,17 @@ export default async function CoursePage({ params }: Props) {
                   <li key={person.name} className="flex items-center gap-5">
                     <Portrait src={person.photo} name={person.name} sizes="96px" className="aspect-square w-24 shrink-0" />
                     <div>
-                      <p className="font-semibold leading-snug text-ru-navy">{person.name}</p>
-                      <p className="mt-1 text-[0.9375rem] leading-snug text-ru-muted">{person.specialization}</p>
-                      {/\d/.test(person.experience) && (
-                        <p className="text-[0.9375rem] text-ru-muted">
-                          {/^\d+$/.test(person.experience) ? `${person.experience} years` : person.experience} of experience
-                        </p>
-                      )}
+                      <p className="font-semibold leading-snug text-ru-navy">
+                        {person.slug ? (
+                          <Link href={`/team-members/${person.slug}`} className="ru-link">
+                            {person.name}
+                          </Link>
+                        ) : (
+                          person.name
+                        )}
+                      </p>
+                      <p className="mt-1 text-[0.9375rem] leading-snug text-ru-muted">{person.about}</p>
+                      {person.experience && <p className="text-[0.9375rem] text-ru-muted">{person.experience} of experience</p>}
                     </div>
                   </li>
                 ))}

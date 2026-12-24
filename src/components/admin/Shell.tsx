@@ -3,7 +3,7 @@
 import { logout } from "@/lib/actions";
 import { cn } from "@/lib/cn";
 import type { Role } from "@/lib/session";
-import { Award, ExternalLink, LayoutDashboard, LogOut, Menu, Presentation, UserRound, Users, X, type LucideIcon } from "lucide-react";
+import { Award, CalendarDays, ExternalLink, GraduationCap, LayoutDashboard, LogOut, Menu, Presentation, UserRound, Users, X, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -23,6 +23,8 @@ const adminNav: { name?: string; entries: Entry[] }[] = [
     name: "Website",
     entries: [
       { name: "Team members", href: "/admin/dashboard/members", icon: Users },
+      { name: "Courses", href: "/admin/dashboard/courses", icon: GraduationCap },
+      { name: "Events", href: "/admin/dashboard/events", icon: CalendarDays },
       { name: "Achievements", href: "/admin/dashboard/achievements", icon: Award },
       { name: "Conferences", href: "/admin/dashboard/conferences", icon: Presentation },
     ],

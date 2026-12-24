@@ -22,14 +22,8 @@ export default function EventList({ events, now }: { events: EventItem[]; now: n
 
   const dated = events.map((event) => ({ event, status: eventStatus(event, now) }));
   const order: Record<EventStatus, number> = { ongoing: 0, upcoming: 1, finished: 2 };
-  const time = (event: EventItem) => new Date(event.startDate || 0).getTime();
-  const shown = dated
-    .filter((item) => !tab || item.status === tab)
-    .sort(
-      (a, b) =>
-        order[a.status] - order[b.status] ||
-        (a.status === "finished" ? time(b.event) - time(a.event) : time(a.event) - time(b.event))
-    );
+  // Within each group the order of the dashboard is kept
+  const shown = dated.filter((item) => !tab || item.status === tab).sort((a, b) => order[a.status] - order[b.status]);
 
   return (
     <>
@@ -64,18 +58,20 @@ export default function EventList({ events, now }: { events: EventItem[]; now: n
                     past ? "bg-[#dbe6f3] text-ru-navy" : "bg-ru-navy text-white"
                   )}
                 >
-                  <span className="font-ru-display text-[clamp(2.75rem,2rem+2.4vw,4.25rem)] leading-none tracking-[-0.04em]">
-                    {part(event.startDate, { day: "numeric" })}
-                  </span>
+                  {event.startDate && (
+                    <span className="font-ru-display text-[clamp(2.75rem,2rem+2.4vw,4.25rem)] leading-none tracking-[-0.04em]">
+                      {part(event.startDate, { day: "numeric" })}
+                    </span>
+                  )}
                   <span className={cn("font-semibold", !past && "text-ru-gold")}>
-                    {part(event.startDate, { month: "long", year: "numeric" })}
+                    {part(event.startDate, { month: "long", year: "numeric" }) || "Date to be announced"}
                   </span>
                 </span>
                 <Poster
-                  src={event.image}
+                  src={event.image} instead="calendar"
                   alt=""
                   sizes="(max-width: 1024px) 92vw, 420px"
-                  className={cn("aspect-[3/2] bg-[#e6eef8] lg:col-span-4 lg:block lg:aspect-auto lg:min-h-[17rem]", !event.image && "hidden")}
+                  className={cn("aspect-[3/2] bg-[#e6eef8] lg:col-span-4 lg:block lg:aspect-auto lg:min-h-[17rem]")}
                 />
                 <span className="flex flex-col justify-center p-6 sm:p-9 lg:col-span-6 lg:p-11">
                   <span className={cn("font-semibold", past ? "text-ru-muted" : "text-ru-gold-ink")}>

@@ -8,10 +8,12 @@
 import "server-only";
 import { cache } from "react";
 import { API_URL } from "./config";
-import { clean, cleanLines, cleanNotice, formatFee, personName } from "./format";
+import { clean, cleanLines, cleanNotice, formatDate, formatFee, personName } from "./format";
 import { safeHtml, textOf } from "./html";
+import { roleOf } from "./people";
 import { fieldsOf } from "./researchAreas";
 import { paperCode, paperSlug, slugOf } from "./slug";
+import { getProgrammes, programmeOf } from "./workshop";
 import type {
   Course,
   CourseDetail,
@@ -22,8 +24,10 @@ import type {
   Notice,
   Paper,
   PaperDetail,
+  Person,
   Post,
   PostDetail,
+  Programme,
 } from "./types";
 
 /** A change made in the dashboard shows on the site within this many seconds. */
@@ -280,56 +284,101 @@ export const getConferences = cache(async (): Promise<Notice[]> =>
 
 /* ── Courses ────────────────────────────────────────────── */
 
-const toCourse = (course: any): Omit<Course, "slug"> => ({
-  id: String(course._id),
-  title: clean(course.title),
-  description: cleanLines(course.description),
-  image: image(course.imageUrl),
-  category: clean(course.category?.name),
-  status: clean(course.status),
-  startDate: course.startDate,
-  duration: clean(course.duration),
-  level: clean(course.level),
-  language: clean(course.language),
-  location: clean(course.location),
-  fee: course.isFree ? "Free" : formatFee(course.fee),
-  certificate: Boolean(course.certificate),
-});
+/** Teachers and speakers chosen from the team show the name, photo and title of their profile. */
+const toPeople = (people: any, members: Member[], aboutOf: (person: any) => string): Person[] =>
+  array(people)
+    .map((person) => {
+      const member = person?.memberId && members.find((item) => item.id === person.memberId);
+      const experience = clean(String(person?.experience ?? ""));
+      return {
+        name: member ? member.name : clean(person?.name),
+        photo: (member && member.photo) || image(person?.imageUrl),
+        about: aboutOf(person) || (member ? roleOf(member) : ""),
+        experience: /\d/.test(experience) ? (/^\d+$/.test(experience) ? `${experience} years` : experience) : undefined,
+        slug: member ? member.slug : undefined,
+      };
+    })
+    .filter((person) => person.name);
 
-export const getCourses = cache(async (): Promise<Course[]> =>
-  withSlugs((await readList("/course")).map(toCourse), (course) => course.title)
-);
+const past = (value?: string) => !!value && new Date(value).getTime() < Date.now();
+
+function enrolmentOf(course: any, settings: Programme["settings"]): { open: boolean; enrolment: string } {
+  const answer = (open: boolean, enrolment = open ? "Enrolment open" : "Enrolment closed") => ({ open, enrolment });
+  if (settings) {
+    if (settings.isOpen) return answer(true);
+    if (settings.closedReason === "not_started" && settings.opensAt) return answer(false, `Enrolment opens ${formatDate(settings.opensAt)}`);
+    return answer(false);
+  }
+  if (course.status === "completed") return answer(false, "Completed");
+  if (past(course.deadline)) return answer(false);
+  if (typeof course.enrolmentOpen === "boolean") return answer(course.enrolmentOpen);
+  // With neither, people can join until the first class
+  return answer(course.deadline ? true : !past(course.startDate) && course.status !== "ongoing");
+}
+
+const toCourse = (course: any, programmes: Programme[]): Omit<Course, "slug"> => {
+  const programme = programmeOf(course, programmes);
+  const settings = programme?.settings;
+  return {
+    id: String(course._id),
+    title: clean(course.title),
+    description: cleanLines(course.description),
+    image: image(course.imageUrl),
+    category: clean(course.category?.name),
+    ...enrolmentOf(course, settings),
+    startDate: settings?.startsAt ?? course.startDate,
+    deadline: settings ? settings.closesAt : (course.deadline ?? undefined),
+    students: programme ? programme.registered : Number(course.enrolled) || 0,
+    batch: /^batch/i.test(programme?.batch ?? "") ? programme!.batch : "",
+    duration: clean(course.duration),
+    level: clean(course.level),
+    language: clean(course.language),
+    location: clean(course.location),
+    fee: settings ? formatFee(settings.fee) : course.isFree ? "Free" : course.fee == null ? "" : formatFee(course.fee),
+    regularFee: settings && settings.regularFee > settings.fee ? formatFee(settings.regularFee) : "",
+    lowerFeeUntil: settings && settings.regularFee > settings.fee ? settings.earlyBirdEndsAt : undefined,
+    certificate: Boolean(course.certificate),
+  };
+};
+
+/** Records of the dashboard, worked out exactly as the public page shows them. */
+export const describeCourses = (records: any[], programmes: Programme[]) => records.map((course) => toCourse(course, programmes));
+
+export const getCourses = cache(async (): Promise<Course[]> => {
+  const [courses, programmes] = await Promise.all([readList("/course"), getProgrammes()]);
+  return withSlugs(courses.map((course) => toCourse(course, programmes)), (course) => course.title);
+});
 
 export const getCourse = cache(async (key: string): Promise<CourseDetail | null> => {
   const found = await locate(key, await getCourses(), "/course");
   if (!found) return null;
-  const course = await readOne(`/course/${found.id}`);
+  const [course, programmes, members] = await Promise.all([readOne(`/course/${found.id}`), getProgrammes(), getMembers()]);
   if (!course?._id) return null;
   const meaningful = (items: string[]) => items.filter((item) => !/^n\/?a$/i.test(item));
+  const programme = programmeOf(course, programmes);
   return {
-    ...toCourse(course),
+    ...toCourse(course, programmes),
     slug: found.slug,
     curriculum: safeHtml(course.curriculum),
     outcomes: meaningful(strings(course.whatYouWillLearn)),
     requirements: meaningful(strings(course.requirements)),
-    enrolled: Number(course.enrolled) || 0,
     capacity: Number(course.capacity) || 0,
     lifetimeAccess: Boolean(course.lifetimeAccess),
-    enrollLink: webLink(course.enrollLink),
+    enrollLink: webLink(course.enrollLink) ?? programme?.url,
+    detailsLink: programme?.url,
     offlineLocation: clean(course.offlineLocation),
     tags: strings(course.tags),
-    instructors: array(course.instructors)
-      .map((person) => ({
-        name: clean(person?.name),
-        photo: image(person?.imageUrl),
-        specialization: clean(person?.specialization),
-        experience: clean(String(person?.experience ?? "")),
-      }))
-      .filter((person) => person.name),
+    instructors: toPeople(course.instructors, members, (person) => clean(person?.specialization)),
   };
 });
 
 /* ── Events ─────────────────────────────────────────────── */
+
+/** Length of an event that begins and ends on one day. */
+const minutesOf = (event: any) => {
+  const minutes = (new Date(event.endDate ?? NaN).getTime() - new Date(event.startDate ?? NaN).getTime()) / 60_000;
+  return minutes > 0 && minutes < 24 * 60 ? minutes : 0;
+};
 
 const toEvent = (event: any): Omit<EventItem, "slug"> => ({
   id: String(event._id),
@@ -349,19 +398,17 @@ export const getEvents = cache(async (): Promise<EventItem[]> =>
 export const getEvent = cache(async (key: string): Promise<EventDetail | null> => {
   const found = await locate(key, await getEvents(), "/event");
   if (!found) return null;
-  const event = await readOne(`/event/${found.id}`);
+  const [event, members] = await Promise.all([readOne(`/event/${found.id}`), getMembers()]);
   if (!event?._id) return null;
   return {
     ...toEvent(event),
     slug: found.slug,
     agenda: safeHtml(event.agenda),
-    minutes: Number(event.eventDuration) || 0,
+    minutes: Number(event.eventDuration) || minutesOf(event),
     registered: Number(event.registered) || 0,
     capacity: Number(event.maxAttendees) || 0,
     registrationLink: webLink(event.registrationLink),
-    speakers: array(event.speakers)
-      .map((person) => ({ name: clean(person?.name), bio: cleanLines(person?.bio), photo: image(person?.imageUrl) }))
-      .filter((person) => person.name),
+    speakers: toPeople(event.speakers, members, (person) => cleanLines(person?.bio)),
   };
 });
 

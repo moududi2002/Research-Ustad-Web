@@ -23,8 +23,8 @@ export default async function Overview() {
     { name: "Papers", value: counts.papers, href: "/allpapers" },
     { name: "Achievements", value: counts.achievements, href: "/admin/dashboard/achievements" },
     { name: "Conferences", value: counts.conferences, href: "/admin/dashboard/conferences" },
-    { name: "Courses", value: counts.courses, href: "/course" },
-    { name: "Events", value: counts.events, href: "/event" },
+    { name: "Courses", value: counts.courses, href: "/admin/dashboard/courses" },
+    { name: "Events", value: counts.events, href: "/admin/dashboard/events" },
     { name: "Blog posts", value: counts.posts, href: "/blog" },
   ];
 

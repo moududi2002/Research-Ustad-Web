@@ -71,6 +71,28 @@ export interface Notice {
   image?: string;
 }
 
+/** A course or workshop as the workshop site runs it. */
+export interface Programme {
+  key: string;
+  title: string;
+  batch: string;
+  kind: "course" | "workshop";
+  /** Its page on the workshop site. */
+  url: string;
+  registered: number;
+  /** Missing when that site keeps no fee or dates for it. */
+  settings?: {
+    fee: number;
+    regularFee: number;
+    earlyBirdEndsAt?: string;
+    opensAt?: string;
+    closesAt?: string;
+    startsAt?: string;
+    isOpen: boolean;
+    closedReason: string;
+  };
+}
+
 export interface Course {
   id: string;
   /** The title as it stands in the address of the page. */
@@ -79,14 +101,22 @@ export interface Course {
   description: string;
   image?: string;
   category: string;
-  /** The status set in the dashboard; it decides whether enrolment is open. */
-  status: string;
+  open: boolean;
+  /** Enrolment in words: "Enrolment open", "Enrolment opens 2 January 2027". */
+  enrolment: string;
   startDate?: string;
+  /** Last day to enrol. */
+  deadline?: string;
+  students: number;
+  batch: string;
   duration: string;
   level: string;
   language: string;
   location: string;
   fee: string;
+  /** The usual fee, while a lower one is asked. */
+  regularFee: string;
+  lowerFeeUntil?: string;
   certificate: boolean;
 }
 
@@ -94,13 +124,23 @@ export interface CourseDetail extends Course {
   curriculum: string;
   outcomes: string[];
   requirements: string[];
-  enrolled: number;
   capacity: number;
   lifetimeAccess: boolean;
   enrollLink?: string;
+  /** Page with the full details on the workshop site. */
+  detailsLink?: string;
   offlineLocation: string;
   tags: string[];
-  instructors: { name: string; photo?: string; specialization: string; experience: string }[];
+  instructors: Person[];
+}
+
+/** A teacher or speaker. `slug` is set for members of the team, whose name leads to their profile. */
+export interface Person {
+  name: string;
+  photo?: string;
+  about: string;
+  experience?: string;
+  slug?: string;
 }
 
 export type EventStatus = "upcoming" | "ongoing" | "finished";
@@ -124,7 +164,7 @@ export interface EventDetail extends EventItem {
   registered: number;
   capacity: number;
   registrationLink?: string;
-  speakers: { name: string; bio: string; photo?: string }[];
+  speakers: Person[];
 }
 
 export interface Post {

@@ -3,8 +3,23 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { clean } from "../format";
-import { ApiError, api } from "./api";
-import type { MemberInput, NewMemberInput, NoticeInput, NoticeKind, OrderedList, Result } from "./types";
+import { WORKSHOP_URL } from "../config";
+import { getProgrammes } from "../workshop";
+import { ApiError, api, session } from "./api";
+import { agendaHtml } from "./agenda";
+import { fromField } from "./dates";
+import type {
+  Candidate,
+  ChosenPerson,
+  CourseInput,
+  EventInput,
+  MemberInput,
+  NewMemberInput,
+  NoticeInput,
+  NoticeKind,
+  OrderedList,
+  Result,
+} from "./types";
 
 /*
  * Everything the dashboard changes goes through here. The backend checks the
@@ -147,7 +162,7 @@ export async function saveNotice(kind: NoticeKind, id: string | null, input: Not
   const fields = { title: text(input.title, 400), description: text(input.description, 12_000), imageUrl: text(input.imageUrl, 600) };
   return change(id ? "Changes saved." : `“${clean(fields.title)}” was added.`, async () => {
     if (id) await api(`${path}/${id}`, "PUT", fields);
-    else await api(path, "POST", { ...fields, place: input.place === "first" ? "first" : "last" });
+    else await api(path, "POST", { ...fields, place: input.place === "last" ? "last" : "first" });
   });
 }
 
@@ -164,5 +179,162 @@ export async function approve(kind: "paper" | "blog", id: string) {
   return change(kind === "paper" ? "Paper approved. It is on the website now." : "Post approved. It is on the website now.", async () => {
     if (kind === "paper") await api(`/paper/approve/${id}`, "PUT");
     else await api(`/blog/${id}/status`, "PATCH", { status: "approved" });
+  });
+}
+
+/* ── Teachers and speakers ──────────────────────────────── */
+
+/** Teachers of the workshop site's LMS. That site asks this site's backend whether the person asking is an admin. */
+export async function loadLmsTeachers(): Promise<Result<(Candidate & { email: string; teamMemberId?: string })[]>> {
+  const { token } = await session();
+  try {
+    const response = await fetch(`${WORKSHOP_URL}/api/class/site/teachers`, {
+      headers: { Accept: "application/json", Authorization: `Bearer ${token}` },
+      cache: "no-store",
+      signal: AbortSignal.timeout(12_000),
+    });
+    if (response.status === 404) {
+      return { ok: false, message: "The workshop site cannot share its teachers yet. Apply the LMS update there first." };
+    }
+    if (!response.ok) return { ok: false, message: "The workshop site did not share its teachers." };
+    const { teachers } = await response.json();
+    return {
+      ok: true,
+      message: "",
+      data: (Array.isArray(teachers) ? teachers : []).map((item: any) => ({
+        key: `lms-${item.id}`,
+        name: clean(item.name),
+        photo: typeof item.photo === "string" ? item.photo : undefined,
+        about: "",
+        email: String(item.email ?? "").toLowerCase(),
+        teamMemberId: item.teamMemberId ? String(item.teamMemberId) : undefined,
+      })),
+    };
+  } catch {
+    return { ok: false, message: "The workshop site could not be reached." };
+  }
+}
+
+const people = (list: unknown) =>
+  (Array.isArray(list) ? (list as ChosenPerson[]) : [])
+    .map((person) => ({
+      name: text(person?.name),
+      imageUrl: text(person?.imageUrl, 600),
+      about: text(person?.about, 2000),
+      ...(isId(person?.memberId) && { memberId: person.memberId }),
+      ...(person?.experience && { experience: text(person.experience, 60) }),
+    }))
+    .filter((person) => person.name)
+    .slice(0, 30);
+
+const count = (value: unknown) => {
+  const number = Math.round(Number(value));
+  return Number.isFinite(number) && number > 0 ? number : null;
+};
+
+/* ── Courses and events ─────────────────────────────────── */
+
+async function courseFields(input: CourseInput) {
+  const programme = input.workshopKey ? (await getProgrammes(true)).find((item) => item.key === input.workshopKey) : undefined;
+  const site = programme?.settings;
+  const fee = site ? site.fee : input.isFree ? 0 : count(input.fee);
+  return {
+    title: text(input.title),
+    category: isId(input.category) ? input.category : null,
+    description: text(input.description, 12_000),
+    imageUrl: text(input.imageUrl, 600),
+    workshopKey: text(input.workshopKey, 60),
+    // The page reads these from the workshop site; the copy is shown only while that site does not answer
+    isFree: fee === 0,
+    fee,
+    startDate: site ? (site.startsAt ?? null) : fromField(input.startDate),
+    deadline: site ? (site.closesAt ?? null) : fromField(input.deadline, true),
+    enrolled: programme ? programme.registered : (count(input.students) ?? 0),
+    enrollLink: link(input.enrollLink) || programme?.url || "",
+    enrolmentOpen: site || input.enrolment === "dates" ? null : input.enrolment === "open",
+    ...(input.completed ? { status: "completed" } : !input.startDate && { status: "upcoming" }),
+    capacity: count(input.capacity),
+    duration: text(input.duration, 80),
+    language: text(input.language, 80),
+    level: ["Beginner", "Intermediate", "Advanced"].includes(input.level) ? input.level : "",
+    location: input.location === "Offline" ? "Offline" : "Online",
+    offlineLocation: input.location === "Offline" ? text(input.offlineLocation) : "",
+    certificate: input.certificate === true,
+    lifetimeAccess: input.lifetimeAccess === true,
+    whatYouWillLearn: list(input.outcomes),
+    requirements: list(input.requirements),
+    instructors: people(input.teachers).map(({ about, ...person }) => ({ ...person, specialization: about })),
+  };
+}
+
+export async function saveCourse(id: string | null, input: CourseInput) {
+  if (id !== null && !isId(id)) return { ok: false as const, message: "This course does not exist." };
+  return change(id ? "Changes saved." : `“${clean(input.title)}” was added.`, async () => {
+    const fields = await courseFields(input);
+    if (id) {
+      await api(`/course/${id}`, "PATCH", fields);
+      return id;
+    }
+    return String((await api("/course", "POST", { ...fields, place: input.place === "last" ? "last" : "first" }))?._id ?? "");
+  });
+}
+
+/** Takes away the long text written in the old dashboard. */
+export async function removeCurriculum(id: string) {
+  if (!isId(id)) return { ok: false as const, message: "This course does not exist." };
+  return change("Curriculum removed.", async () => {
+    await api(`/course/${id}`, "PATCH", { curriculum: "" });
+  });
+}
+
+export async function saveEvent(id: string | null, input: EventInput) {
+  if (id !== null && !isId(id)) return { ok: false as const, message: "This event does not exist." };
+  const startDate = fromField(input.startDate);
+  const endDate = fromField(input.endDate, true);
+  if (startDate && endDate && endDate < startDate) return { ok: false as const, message: "The event ends before it starts. Check the two dates." };
+  return change(id ? "Changes saved." : `“${clean(input.title)}” was added.`, async () => {
+    const fields = {
+      title: text(input.title),
+      description: text(input.description, 12_000),
+      imageUrl: text(input.imageUrl, 600),
+      startDate,
+      endDate,
+      location: text(input.location),
+      registrationLink: link(input.registrationLink),
+      registrationFee: count(input.fee) ?? 0,
+      maxAttendees: count(input.capacity),
+      eventDuration: null,
+      agenda: agendaHtml(text(input.agenda, 12_000)),
+      speakers: people(input.speakers).map(({ about, name, imageUrl, memberId }) => ({ name, imageUrl, bio: about, ...(memberId && { memberId }) })),
+    };
+    if (id) {
+      await api(`/event/${id}`, "PATCH", fields);
+      return id;
+    }
+    return String((await api("/event", "POST", { ...fields, place: input.place === "last" ? "last" : "first" }))?._id ?? "");
+  });
+}
+
+export async function deleteItem(kind: "courses" | "events", id: string, title: string) {
+  if (!isId(id) || !["courses", "events"].includes(kind)) return { ok: false as const, message: "This entry does not exist." };
+  const result = await change(`“${title}” was deleted.`, async () => {
+    await api(`/${kind === "courses" ? "course" : "event"}/${id}`, "DELETE");
+  });
+  // The page this came from is gone with the entry
+  if (result.ok) redirect(`/admin/dashboard/${kind}`);
+  return result;
+}
+
+export async function saveCategory(id: string | null, name: string) {
+  if (id !== null && !isId(id)) return { ok: false as const, message: "This category does not exist." };
+  return change(id ? "Name changed." : `“${text(name, 50)}” was added.`, async () => {
+    await api(id ? `/category/${id}` : "/category", id ? "PATCH" : "POST", { name: text(name, 50) });
+  });
+}
+
+export async function deleteCategory(id: string, name: string) {
+  if (!isId(id)) return { ok: false as const, message: "This category does not exist." };
+  return change(`“${name}” was deleted.`, async () => {
+    await api(`/category/${id}`, "DELETE");
   });
 }

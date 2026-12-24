@@ -15,7 +15,7 @@ const initials = (name: string) =>
     .toUpperCase();
 
 /** Photos from a site that next.config.ts does not name are shown as they are, without resizing. */
-export const isForeign = (src: string) => !/^https:\/\/((api|www)\.)?researchustad\.org\/|^https:\/\/(res\.cloudinary\.com|i\.ibb\.co(\.com)?|images\.unsplash\.com)\/|^http:\/\/localhost:5000\//.test(src);
+export const isForeign = (src: string) => !/^https:\/\/((api|www|workshop)\.)?researchustad\.org\/|^https:\/\/(res\.cloudinary\.com|i\.ibb\.co(\.com)?|images\.unsplash\.com)\/|^http:\/\/localhost:5000\//.test(src);
 
 /** Small photo in a list; initials when there is none. The name stands beside it, so it is not repeated. */
 export default function Thumb({ src, name, className }: { src?: string; name: string; className?: string }) {

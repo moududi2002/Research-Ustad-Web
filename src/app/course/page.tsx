@@ -2,7 +2,7 @@ import CourseList from "@/components/courses/CourseList";
 import Programmes from "@/components/courses/Programmes";
 import FilmBand from "@/components/ui/FilmBand";
 import { ButtonLink, PageHeader, Wrap } from "@/components/ui/primitives";
-import { isOpen } from "@/lib/courses";
+import { openFirst } from "@/lib/courses";
 import { getCourses } from "@/lib/data";
 import type { Metadata } from "next";
 
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 export default async function CoursesPage() {
-  const courses = [...(await getCourses())].sort((a, b) => Number(isOpen(b)) - Number(isOpen(a)));
+  const courses = openFirst(await getCourses());
   return (
     <>
       <PageHeader

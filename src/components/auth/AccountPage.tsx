@@ -1,10 +1,10 @@
 import Thumb from "@/components/admin/Thumb";
-import { actionClass, LoadError, PageTitle, Panel } from "@/components/admin/ui";
+import { LoadError, PageTitle, Panel } from "@/components/admin/ui";
+import ViewLink from "@/components/admin/ViewLink";
 import { ChangePasswordForm } from "@/components/auth/AuthForms";
 import { FactList } from "@/components/ui/primitives";
 import { session } from "@/lib/admin/api";
 import { getMe } from "@/lib/admin/data";
-import { ExternalLink } from "lucide-react";
 
 const roleName = { user: "Member", admin: "Admin", superAdmin: "Super admin" };
 
@@ -32,11 +32,9 @@ export default async function AccountPage() {
           </div>
           {!me && <div className="mt-5"><LoadError message="Your profile details did not arrive. Reload the page to try again." /></div>}
           {role !== "superAdmin" && (
-            <a href={`/team-members/${id}`} target="_blank" className={actionClass("line", "mt-6")}>
-              <ExternalLink aria-hidden className="size-4.5" />
-              View public profile
-              <span className="sr-only">(opens in a new tab)</span>
-            </a>
+            <div className="mt-6">
+              <ViewLink href={`/team-members/${id}`}>View public profile</ViewLink>
+            </div>
           )}
         </Panel>
         <Panel title="Change password" text="You are signed out everywhere afterwards, and log in with the new password.">

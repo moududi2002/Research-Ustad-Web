@@ -75,6 +75,11 @@ export const formatDate = (value?: string, month: "long" | "short" = "long"): st
     : date.toLocaleDateString("en-GB", { day: "numeric", month, year: "numeric", timeZone: "Asia/Dhaka" });
 };
 
+export const formatTime = (value?: string): string =>
+  value && !Number.isNaN(Date.parse(value))
+    ? new Date(value).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Dhaka" })
+    : "";
+
 export const formatDateRange = (start?: string, end?: string): string => {
   const from = formatDate(start);
   const to = formatDate(end);
@@ -90,8 +95,11 @@ export const plural = (count: number, one: string, many = `${one}s`) =>
   `${count.toLocaleString("en-US")} ${count === 1 ? one : many}`;
 
 export const eventStatus = (event: Pick<EventItem, "startDate" | "endDate">, now = Date.now()): EventStatus => {
-  const start = new Date(event.startDate || 0).getTime();
-  const end = new Date(event.endDate || event.startDate || 0).getTime();
+  // The date is still to be announced
+  if (!event.startDate) return "upcoming";
+  const start = new Date(event.startDate).getTime();
+  // Without an end, an event counts as running for the rest of its day
+  const end = event.endDate ? new Date(event.endDate).getTime() : start + 12 * 3_600_000;
   if (now < start) return "upcoming";
   return now <= end ? "ongoing" : "finished";
 };

@@ -1,10 +1,26 @@
 /** What the dashboard reads. Unlike the public pages it is never served from a cache. */
 import "server-only";
 import { cache } from "react";
-import { clean, cleanLines, cleanNotice, personName, summary } from "../format";
+import { describeCourses } from "../data";
+import { clean, cleanLines, cleanNotice, eventStatus, formatDateRange, formatFee, personName, plural, summary } from "../format";
 import { textOf } from "../html";
+import { getProgrammes, programmeOf } from "../workshop";
 import { ApiError, api } from "./api";
-import type { AdminMember, AdminNotice, MemberInput, NoticeKind, Waiting } from "./types";
+import { linesOf } from "./agenda";
+import { toField } from "./dates";
+import type {
+  AdminItem,
+  AdminMember,
+  AdminNotice,
+  Candidate,
+  Category,
+  ChosenPerson,
+  CourseInput,
+  EventInput,
+  MemberInput,
+  NoticeKind,
+  Waiting,
+} from "./types";
 
 const array = (value: any): any[] => (Array.isArray(value) ? value : []);
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
@@ -120,6 +136,151 @@ export const getMe = cache(async () => {
   }
 });
 
+/* ── Teachers and speakers ──────────────────────────────── */
+
+/** Everybody on the team, in the order of the People page. */
+export const getCandidates = async (): Promise<Candidate[]> =>
+  (await getAdminMembers()).items.map((member) => ({
+    key: member.id,
+    name: member.name,
+    photo: member.photo,
+    about: member.title || member.designation,
+    memberId: member.id,
+  }));
+
+const chosen = (people: any, about: string): ChosenPerson[] =>
+  array(people)
+    .map((person) => ({
+      name: clean(person?.name),
+      imageUrl: photo(person?.imageUrl),
+      about: text(person?.[about]),
+      memberId: person?.memberId ? String(person.memberId) : undefined,
+      experience: person?.experience ? String(person.experience) : undefined,
+    }))
+    .filter((person) => person.name);
+
+/* ── Courses ────────────────────────────────────────────── */
+
+const readCourses = cache(async () => array(await api("/course")));
+
+export const getAdminCourses = () =>
+  load<AdminItem>(async () => {
+    const [raw, programmes] = await Promise.all([readCourses(), getProgrammes(true)]);
+    const pages = describeCourses(raw, programmes);
+    return raw.map((course, index) => {
+      const page = pages[index];
+      const programme = programmeOf(course, programmes);
+      return {
+        id: String(course._id),
+        title: clean(course.title) || "No title",
+        image: photo(course.imageUrl),
+        facts: [
+          clean(course.category?.name).replace(/^./, (letter) => letter.toUpperCase()),
+          page.fee,
+          page.students ? plural(page.students, "student") : "",
+          programme ? `Workshop site: ${programme.batch}` : "",
+        ].filter(Boolean),
+        state: page.enrolment,
+        active: page.open,
+      };
+    });
+  });
+
+const list = (value: unknown) => array(value).map(text).filter((item) => item && !/^n\/?a$/i.test(item));
+const amount = (value: unknown) => (Number(value) > 0 ? String(Number(value)) : "");
+
+export async function getCourseForEdit(id: string) {
+  const [courses, programmes] = await Promise.all([readCourses(), getProgrammes(true)]);
+  const raw = courses.find((item) => String(item._id) === id);
+  if (!raw) return null;
+  const input: CourseInput = {
+    title: text(raw.title),
+    category: raw.category?._id ? String(raw.category._id) : "",
+    description: text(raw.description),
+    imageUrl: photo(raw.imageUrl),
+    workshopKey: programmeOf(raw, programmes)?.key ?? text(raw.workshopKey),
+    isFree: raw.isFree === true,
+    fee: amount(raw.fee),
+    startDate: toField(raw.startDate),
+    deadline: toField(raw.deadline),
+    enrolment: typeof raw.enrolmentOpen === "boolean" ? (raw.enrolmentOpen ? "open" : "closed") : "dates",
+    completed: raw.status === "completed",
+    enrollLink: text(raw.enrollLink),
+    students: amount(raw.enrolled),
+    capacity: amount(raw.capacity),
+    duration: text(raw.duration),
+    language: text(raw.language),
+    level: text(raw.level),
+    location: raw.location === "Offline" ? "Offline" : "Online",
+    offlineLocation: text(raw.offlineLocation),
+    certificate: raw.certificate === true,
+    lifetimeAccess: raw.lifetimeAccess === true,
+    outcomes: list(raw.whatYouWillLearn),
+    requirements: list(raw.requirements),
+    teachers: chosen(raw.instructors, "specialization"),
+  };
+  return { input, curriculum: textOf(raw.curriculum) };
+}
+
+export const getCategories = () =>
+  load<Category>(async () => {
+    const [categories, courses] = await Promise.all([api("/category"), readCourses()]);
+    return array(categories).map((item) => ({
+      id: String(item._id),
+      name: clean(item.name),
+      courses: courses.filter((course) => String(course.category?._id) === String(item._id)).length,
+    }));
+  });
+
+/** What the course form can choose from. `id` is the course being edited, whose own programme is not "used". */
+export async function getCourseLists(id?: string) {
+  const [programmes, courses, categories, candidates] = await Promise.all([getProgrammes(true), readCourses(), getCategories(), getCandidates()]);
+  return {
+    programmes,
+    used: courses.filter((course) => String(course._id) !== id).flatMap((course) => programmeOf(course, programmes)?.key ?? []),
+    categories: categories.items,
+    candidates,
+  };
+}
+
+/* ── Events ─────────────────────────────────────────────── */
+
+const readEvents = cache(async () => array(await api("/event")));
+const eventStates = { upcoming: "Upcoming", ongoing: "Happening now", finished: "Ended" };
+
+export const getAdminEvents = () =>
+  load<AdminItem>(async () =>
+    (await readEvents()).map((event) => {
+      const status = eventStatus(event);
+      return {
+        id: String(event._id),
+        title: clean(event.title) || "No title",
+        image: photo(event.imageUrl),
+        facts: [formatDateRange(event.startDate, event.endDate) || "No date yet", clean(event.location), formatFee(event.registrationFee)].filter(Boolean),
+        state: eventStates[status],
+        active: status !== "finished",
+      };
+    })
+  );
+
+export async function getEventForEdit(id: string): Promise<EventInput | null> {
+  const raw = (await readEvents()).find((item) => String(item._id) === id);
+  if (!raw) return null;
+  return {
+    title: text(raw.title),
+    description: text(raw.description),
+    imageUrl: photo(raw.imageUrl),
+    startDate: toField(raw.startDate, true),
+    endDate: toField(raw.endDate, true),
+    location: text(raw.location),
+    registrationLink: text(raw.registrationLink),
+    fee: amount(raw.registrationFee),
+    capacity: amount(raw.maxAttendees),
+    agenda: linesOf(raw.agenda),
+    speakers: chosen(raw.speakers, "bio"),
+  };
+}
+
 /* ── Overview ───────────────────────────────────────────── */
 
 const waitingPaper = (paper: any): Waiting => ({
@@ -147,8 +308,8 @@ export async function getOverview() {
     load(async () => array(await api("/paper/all"))),
     load(async () => array(await api("/paper/onging"))),
     load(async () => array((await api("/blog/admin/all"))?.blogs)),
-    load(async () => array(await api("/course"))),
-    load(async () => array(await api("/event"))),
+    load(readCourses),
+    load(readEvents),
     getAdminNotices("achievements"),
     getAdminNotices("conferences"),
   ]);
