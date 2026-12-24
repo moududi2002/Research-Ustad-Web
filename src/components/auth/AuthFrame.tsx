@@ -1,6 +1,6 @@
 import HeroFilm from "@/components/ui/HeroFilm";
 import { cn } from "@/lib/cn";
-import type { Film } from "@/lib/film";
+import { isCentred, type Film } from "@/lib/film";
 import type { ReactNode } from "react";
 
 /** Title and film on the left, form on the right; on phones the film sits between the two. */
@@ -24,7 +24,7 @@ export default function AuthFrame({
           tall={film ? undefined : "book"}
           className={cn(
             "inset-x-0 bottom-0 h-60 object-cover sm:h-80",
-            film ? "lg:h-[70%]" : "object-right lg:inset-0 lg:h-full lg:object-bottom"
+            film ? cn("lg:h-[70%]", !isCentred(film) && "object-[82%_100%]") : "object-right lg:inset-0 lg:h-full lg:object-bottom"
           )}
         />
         <div

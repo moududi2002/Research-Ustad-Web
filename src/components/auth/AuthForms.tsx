@@ -4,6 +4,7 @@ import { FormMessage } from "@/components/ui/FormMessage";
 import { buttonClass } from "@/components/ui/primitives";
 import { cn } from "@/lib/cn";
 import { changePassword, forgotPassword, login, resetPassword, type FormState } from "@/lib/actions";
+import { paymentLogin } from "@/lib/payment/actions";
 import { Check, Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { useActionState, useState, type InputHTMLAttributes, type ReactNode } from "react";
@@ -107,6 +108,23 @@ export function LoginForm({ next, changed }: { next: string; changed: boolean })
         </Link>
       </After>
       <After>Accounts are created by the Research Ustad team for members and researchers.</After>
+    </>
+  );
+}
+
+/** The payment account is a separate one, set on the server. */
+export function PaymentLoginForm({ ended }: { ended: boolean }) {
+  const [state, action, pending] = useActionState(paymentLogin, initial);
+  return (
+    <>
+      {ended && !state.message && <FormMessage message="You were signed out. Log in again to go on." className="mb-7" />}
+      <form action={action} className="space-y-6">
+        <Field name="email" text="Email address of the payment account" type="email" autoComplete="username" />
+        <PasswordField name="password" text="Password" autoComplete="current-password" />
+        <FormMessage message={state.message} />
+        <Submit pending={pending} idle="Log in" busy="Logging in…" />
+      </form>
+      <After>This account is separate from your member account. You are signed out after two hours.</After>
     </>
   );
 }

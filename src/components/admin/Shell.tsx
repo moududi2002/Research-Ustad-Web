@@ -2,19 +2,25 @@
 
 import { logout } from "@/lib/actions";
 import { cn } from "@/lib/cn";
+import { paymentLogout } from "@/lib/payment/actions";
 import type { Role } from "@/lib/session";
 import {
   Award,
+  BellRing,
   CalendarDays,
+  CreditCard,
   ExternalLink,
   FileText,
   GraduationCap,
   KeyRound,
   LayoutDashboard,
+  Link2,
   LogOut,
   Menu,
   PenLine,
   Presentation,
+  ReceiptText,
+  SearchCheck,
   ShieldCheck,
   UserRound,
   Users,
@@ -50,6 +56,7 @@ const adminNav = (role: Role): Nav => [
       { name: "Conferences", href: "/admin/dashboard/conferences", icon: Presentation },
     ],
   },
+  { name: "Money", entries: [{ name: "Payments", href: "/payment/dashboard", icon: CreditCard }] },
   {
     name: "You",
     entries: [
@@ -78,12 +85,28 @@ const memberNav: Nav = [
   },
 ];
 
-const roleName: Record<Role, string> = { user: "Member", admin: "Admin", superAdmin: "Super admin" };
+const paymentNav: Nav = [
+  { entries: [{ name: "Overview", href: "/payment/dashboard", icon: LayoutDashboard }] },
+  {
+    name: "Payments",
+    entries: [
+      { name: "All payments", href: "/payment/dashboard/transactions", icon: ReceiptText },
+      { name: "New payment link", href: "/payment/dashboard/new", icon: Link2 },
+      { name: "Check a payment", href: "/payment/dashboard/check", icon: SearchCheck },
+      { name: "PayStation notices", href: "/payment/dashboard/notices", icon: BellRing },
+    ],
+  },
+];
+
+/** The payment dashboard uses the same frame, with a login of its own. */
+type Area = Role | "payment";
+const navOf = (role: Area) => (role === "payment" ? paymentNav : role === "user" ? memberNav : adminNav(role));
+const roleName: Record<Area, string> = { user: "Member", admin: "Admin", superAdmin: "Super admin", payment: "Payment account" };
 
 export interface ShellUser {
   name: string;
   photo?: string;
-  role: Role;
+  role: Area;
 }
 
 export default function Shell({ user, children }: { user: ShellUser; children: ReactNode }) {
@@ -144,9 +167,18 @@ const Brand = () => (
 const row = "flex min-h-11 w-full items-center gap-3 border-l-[3px] px-5 text-[0.9688rem] transition-colors duration-200";
 
 function Sidebar({ user, pathname }: { user: ShellUser; pathname: string }) {
-  const nav = user.role === "user" ? memberNav : adminNav(user.role);
+  const nav = navOf(user.role);
+  const paying = user.role === "payment";
   const home = nav[0].entries[0].href;
-  const account = `${home}/account`;
+  const person = (
+    <>
+      <Thumb src={user.photo} name={user.name} className="size-10 rounded-full bg-ru-blue" />
+      <span className="min-w-0 leading-tight">
+        <span className="block truncate text-[0.9375rem] font-semibold">{user.name}</span>
+        <span className="text-[0.875rem] text-white/70">{roleName[user.role]}</span>
+      </span>
+    </>
+  );
   return (
     <div className="flex h-full flex-col overflow-y-auto text-white">
       <div className="px-5 pb-6 pt-5">
@@ -187,19 +219,19 @@ function Sidebar({ user, pathname }: { user: ShellUser; pathname: string }) {
           View website
           <span className="sr-only">(opens in a new tab)</span>
         </a>
-        <form action={logout}>
+        <form action={paying ? paymentLogout : logout}>
           <button type="submit" className={cn(row, "cursor-pointer border-transparent text-white/80 hover:bg-white/[0.06] hover:text-white")}>
             <LogOut aria-hidden className="size-[1.1875rem]" strokeWidth={1.75} />
             Log out
           </button>
         </form>
-        <Link href={account} className="mt-2 flex items-center gap-3 px-5 py-2.5 hover:bg-white/[0.06]">
-          <Thumb src={user.photo} name={user.name} className="size-10 rounded-full bg-ru-blue" />
-          <span className="min-w-0 leading-tight">
-            <span className="block truncate text-[0.9375rem] font-semibold">{user.name}</span>
-            <span className="text-[0.875rem] text-white/70">{roleName[user.role]}</span>
-          </span>
-        </Link>
+        {paying ? (
+          <div className="mt-2 flex items-center gap-3 px-5 py-2.5">{person}</div>
+        ) : (
+          <Link href={`${home}/account`} className="mt-2 flex items-center gap-3 px-5 py-2.5 hover:bg-white/[0.06]">
+            {person}
+          </Link>
+        )}
       </div>
     </div>
   );
