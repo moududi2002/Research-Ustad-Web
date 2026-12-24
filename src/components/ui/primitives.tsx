@@ -3,6 +3,8 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
 import HeroFilm from "./HeroFilm";
+import JsonLd from "./JsonLd";
+import { SITE_URL } from "@/lib/config";
 import { isCentred, type Film } from "@/lib/film";
 
 /** Page gutter and maximum measure. */
@@ -170,6 +172,19 @@ export function Breadcrumbs({ items, light = false }: { items: Crumb[]; light?: 
   const trail: Crumb[] = [{ name: "Home", href: "/" }, ...items];
   return (
     <nav aria-label="Breadcrumb">
+      <JsonLd
+        data={{
+          "@type": "BreadcrumbList",
+          itemListElement: trail
+            .filter((item, index) => item.href || index === trail.length - 1)
+            .map((item, index) => ({
+              "@type": "ListItem",
+              position: index + 1,
+              name: item.name,
+              item: item.href && `${SITE_URL}${item.href}`,
+            })),
+        }}
+      />
       <ol className={cn("flex flex-wrap gap-x-2.5 text-[0.9375rem]", light ? "text-white/70" : "text-ru-muted")}>
         {trail.map((item, index) => (
           <Fragment key={item.name}>
@@ -180,8 +195,8 @@ export function Breadcrumbs({ items, light = false }: { items: Crumb[]; light?: 
             )}
             <li className="min-w-0">
               {item.href ? (
-                <Link href={item.href} className="ru-hoverline">
-                  {item.name}
+                <Link href={item.href} className="-my-1 inline-block py-1">
+                  <span className="ru-hoverline">{item.name}</span>
                 </Link>
               ) : (
                 <span aria-current="page" className="line-clamp-1">

@@ -4,9 +4,10 @@ import Dialog from "@/components/ui/Dialog";
 import Poster from "@/components/ui/Poster";
 import { buttonClass, EmptyNote } from "@/components/ui/primitives";
 import { cn } from "@/lib/cn";
+import { oneLine } from "@/lib/format";
 import type { Notice } from "@/lib/types";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const STEP = 12;
 
@@ -26,6 +27,24 @@ export default function NoticeGallery({
   const [shown, setShown] = useState(STEP);
   const [open, setOpen] = useState<Notice | null>(null);
 
+  // /achievements#title-of-the-notice opens that notice, so each one can be shared
+  useEffect(() => {
+    const follow = () => {
+      const slug = decodeURIComponent(window.location.hash.slice(1));
+      const item = slug && items.find((notice) => notice.slug === slug);
+      if (item) setOpen(item);
+    };
+    follow();
+    window.addEventListener("hashchange", follow);
+    return () => window.removeEventListener("hashchange", follow);
+  }, [items]);
+
+  const show = (item: Notice | null) => {
+    setOpen(item);
+    const { pathname, search } = window.location;
+    window.history.replaceState(window.history.state, "", `${pathname}${search}${item ? `#${item.slug}` : ""}`);
+  };
+
   if (items.length === 0) return <EmptyNote title={empty} />;
 
   const wide = layout === "rows" ? items : items.slice(0, 1);
@@ -38,7 +57,7 @@ export default function NoticeGallery({
           <li key={item.id}>
             <button
               type="button"
-              onClick={() => setOpen(item)}
+              onClick={() => show(item)}
               className="group grid w-full cursor-pointer border-t-[3px] border-ru-gold bg-ru-mist text-left lg:grid-cols-12"
             >
               <Poster
@@ -66,7 +85,7 @@ export default function NoticeGallery({
       <ul className="mt-16 grid gap-x-8 gap-y-14 empty:hidden sm:grid-cols-2 lg:grid-cols-3">
         {rest.slice(0, shown).map((item) => (
           <li key={item.id}>
-            <button type="button" onClick={() => setOpen(item)} className="group block w-full cursor-pointer text-left">
+            <button type="button" onClick={() => show(item)} className="group block w-full cursor-pointer text-left">
               <Poster
                 src={item.image}
                 alt=""
@@ -77,7 +96,7 @@ export default function NoticeGallery({
                 <span className="ru-hoverline">{item.title}</span>
               </span>
               {item.description && (
-                <span className="mt-2 text-[0.9688rem] leading-relaxed text-ru-muted line-clamp-3">{item.description}</span>
+                <span className="mt-2 text-[0.9688rem] leading-relaxed text-ru-muted line-clamp-3">{oneLine(item.description)}</span>
               )}
               <span className="mt-3 block text-[0.9375rem] font-semibold text-ru-gold-ink">Read more</span>
             </button>
@@ -90,7 +109,7 @@ export default function NoticeGallery({
         </button>
       )}
 
-      <Dialog open={open !== null} onClose={() => setOpen(null)} label={open?.title ?? ""} className="max-w-[68rem]">
+      <Dialog open={open !== null} onClose={() => show(null)} label={open?.title ?? ""} className="max-w-[68rem]">
         {open && (
           <div className={open.image ? "grid lg:grid-cols-[1.15fr_1fr]" : ""}>
             {open.image && (

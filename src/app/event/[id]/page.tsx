@@ -1,13 +1,19 @@
+import JsonLd from "@/components/ui/JsonLd";
 import Portrait from "@/components/ui/Portrait";
 import Poster from "@/components/ui/Poster";
 import { buttonClass, FactList, PageHeader, Wrap } from "@/components/ui/primitives";
 import { getEvent } from "@/lib/data";
-import { eventStatus, formatDateRange, plural } from "@/lib/format";
+import { eventStatus, formatDateRange, plural, summary } from "@/lib/format";
+import { SITE_URL } from "@/lib/config";
 import { ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 
 type Props = { params: Promise<{ id: string }> };
+
+// Each page is built on its first visit and refreshed at most once a minute
+export const revalidate = 60;
+export const generateStaticParams = async () => [];
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
@@ -15,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!event) return { title: "Event not found" };
   return {
     title: event.title,
-    description: event.description.replace(/\s+/g, " ").slice(0, 180),
+    description: summary(event.description),
     alternates: { canonical: `/event/${event.slug}` },
     openGraph: event.image ? { title: event.title, images: [event.image] } : undefined,
   };
@@ -39,6 +45,19 @@ export default async function EventPage({ params }: Props) {
 
   return (
     <article>
+      <JsonLd
+        data={{
+          "@type": "Event",
+          name: event.title,
+          description: summary(event.description, 300),
+          url: `${SITE_URL}/event/${event.slug}`,
+          image: event.image,
+          startDate: event.startDate,
+          endDate: event.endDate,
+          location: event.location ? { "@type": "Place", name: event.location } : undefined,
+          organizer: { "@type": "Organization", name: "Research Ustad", url: SITE_URL },
+        }}
+      />
       <PageHeader
         film="calendar"
         size="title"

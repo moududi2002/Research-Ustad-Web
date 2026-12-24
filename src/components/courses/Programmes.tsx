@@ -11,7 +11,7 @@ const programmes = [
     film: "cap",
     title: "Higher study",
     href: "/higher-study",
-    text: "Abroad opportunities, scholarships, university guidance, and application support.",
+    text: "Study abroad, scholarships, university guidance and application support.",
   },
   {
     film: "speech",

@@ -21,7 +21,7 @@ const sections = [
   { id: "section-1", name: "Introduction and Acceptance" },
   { id: "section-2", name: "Who Is Covered by These Terms?" },
   { id: "section-3", name: "Website and Service Use" },
-  { id: "section-4", name: "Course Registration and Enrollment" },
+  { id: "section-4", name: "Course Registration and Enrolment" },
   { id: "section-5", name: "Course Fees and Payment Terms" },
   { id: "section-6", name: "Return and Refund Policy for Paid Courses" },
   { id: "section-7", name: "Research Associates (RA) and Junior Researchers" },
@@ -144,7 +144,7 @@ export default function TermsAndConditionsPage() {
       </section>
 
       <section>
-        <h2 id="section-4">4. Course Registration and Enrollment</h2>
+        <h2 id="section-4">4. Course Registration and Enrolment</h2>
         <p>
           Registration for a course, workshop, training programme, or
           mentorship activity may require personal, academic and contact
@@ -154,10 +154,10 @@ export default function TermsAndConditionsPage() {
         <ul>
           <li>
             Submission of a registration form does not necessarily confirm
-            enrollment.
+            enrolment.
           </li>
           <li>
-            Enrollment may be confirmed after eligibility review, seat
+            Enrolment may be confirmed after eligibility review, seat
             availability, payment verification, or other stated requirements.
           </li>
           <li>
@@ -188,7 +188,7 @@ export default function TermsAndConditionsPage() {
             methods officially provided or approved by Research Ustad.
           </li>
           <li>
-            Enrollment may remain pending until the payment has been
+            Enrolment may remain pending until the payment has been
             successfully verified.
           </li>
           <li>
@@ -494,7 +494,7 @@ export default function TermsAndConditionsPage() {
           activity where reasonably necessary, including in cases of:
         </p>
         <ul>
-          <li>Serious misconduct, harassment, or abusive behavior.</li>
+          <li>Serious misconduct, harassment, or abusive behaviour.</li>
           <li>Fraudulent registration or payment-related misconduct.</li>
           <li>Unauthorized access or misuse of organizational resources.</li>
           <li>Academic misconduct or breach of research integrity.</li>

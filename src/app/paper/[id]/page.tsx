@@ -1,3 +1,4 @@
+import JsonLd from "@/components/ui/JsonLd";
 import CitePaper from "@/components/papers/CitePaper";
 import PaperCards from "@/components/papers/PaperCards";
 import { buttonClass, FactList, PageHeader, Wrap } from "@/components/ui/primitives";
@@ -5,7 +6,7 @@ import { apa, bibtex } from "@/lib/citation";
 import { SITE_URL } from "@/lib/config";
 import { getAllPapers, getPaper, memberPath } from "@/lib/data";
 import { filmOf } from "@/lib/fieldFilm";
-import { paperTypeName } from "@/lib/format";
+import { paperTypeName, summary } from "@/lib/format";
 import { researchAreas } from "@/lib/researchAreas";
 import { ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
@@ -15,15 +16,20 @@ import { Fragment } from "react";
 
 type Props = { params: Promise<{ id: string }> };
 
+// Each page is built on its first visit and refreshed at most once a minute
+export const revalidate = 60;
+export const generateStaticParams = async () => [];
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const paper = await getPaper(id);
   if (!paper) return { title: "Paper not found" };
   const authors = paper.authors.map((author) => author.name);
   return {
-    title: paper.title,
+    // Titles are long; the site name after them would only be cut off
+    title: { absolute: paper.title },
     description:
-      paper.abstract.slice(0, 180) || `${paperTypeName[paper.type]} by ${authors.slice(0, 4).join(", ")}, ${paper.year}.`,
+      summary(paper.abstract) || `${paperTypeName[paper.type]} by ${authors.slice(0, 4).join(", ")}, ${paper.year}.`,
     alternates: { canonical: `/paper/${paper.slug}` },
     // Read by Google Scholar and reference managers
     other: {
@@ -55,10 +61,13 @@ export default async function PaperPage({ params }: Props) {
   const fields = researchAreas.filter((area) => paper.fields.includes(area.key));
 
   const structured = {
-    "@context": "https://schema.org",
     "@type": "ScholarlyArticle",
     headline: paper.title,
-    author: paper.authors.map((author) => ({ "@type": "Person", name: author.name })),
+    author: paper.authors.map((author, index) => ({
+      "@type": "Person",
+      name: author.name,
+      url: authorPaths[index] ? `${SITE_URL}${authorPaths[index]}` : undefined,
+    })),
     datePublished: paper.year ? String(paper.year) : undefined,
     isPartOf: paper.venue ? { "@type": "Periodical", name: paper.venue } : undefined,
     sameAs: paper.link,
@@ -67,10 +76,7 @@ export default async function PaperPage({ params }: Props) {
 
   return (
     <article>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structured).replace(/</g, "\\u003c") }}
-      />
+      <JsonLd data={structured} />
       <PageHeader
         film={filmOf(paper, published ? "stacks" : "flask")}
         size="title"

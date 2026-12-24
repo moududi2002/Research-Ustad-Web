@@ -1,12 +1,14 @@
 "use client";
 
-import { API_URL } from "@/lib/config";
+import { sendMessage } from "@/lib/actions";
 import { cn } from "@/lib/cn";
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { FormMessage } from "./FormMessage";
 import { buttonClass } from "./primitives";
 
-const blank = { name: "", email: "", subject: "", message: "" };
+// `website` is hidden from people; only automated senders fill it in
+const blank = { name: "", email: "", subject: "", message: "", website: "" };
+const failed = "The message was not sent. Check your connection and try again.";
 
 export default function ContactForm({ className }: { className?: string }) {
   const [form, setForm] = useState(blank);
@@ -21,18 +23,9 @@ export default function ContactForm({ className }: { className?: string }) {
     event.preventDefault();
     if (state.sending) return;
     setState({ sending: true });
-    try {
-      const response = await fetch(`${API_URL}/contact`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
-      });
-      if (!response.ok) throw new Error(String(response.status));
-      setForm(blank);
-      setState({ ok: true, message: "Message sent. We'll reply to your email address." });
-    } catch {
-      setState({ message: "The message was not sent. Try again, or write to info@researchustad.org." });
-    }
+    const result = await sendMessage(form).catch(() => ({ ok: false, message: failed }));
+    if (result.ok) setForm(blank);
+    setState(result);
   };
 
   const label = "block text-[0.9375rem] font-semibold text-ru-navy";
@@ -81,6 +74,9 @@ export default function ContactForm({ className }: { className?: string }) {
           onChange={change}
           className="ru-field resize-y"
         />
+      </div>
+      <div aria-hidden className="hidden">
+        <input name="website" tabIndex={-1} autoComplete="off" value={form.website} onChange={change} />
       </div>
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
         <button type="submit" disabled={state.sending} className={buttonClass("navy", "shrink-0 cursor-pointer")}>

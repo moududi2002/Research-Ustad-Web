@@ -3,12 +3,20 @@ import localFont from "next/font/local";
 /* The font files ship with the project (SIL Open Font License), so neither
    a build nor a visitor has to contact Google Fonts. */
 const baskerville = localFont({
-  src: [
-    { path: "./libre-baskerville-latin-400-normal.woff2", weight: "400", style: "normal" },
-    { path: "./libre-baskerville-latin-400-italic.woff2", weight: "400", style: "italic" },
-  ],
+  src: "./libre-baskerville-latin-400-normal.woff2",
+  weight: "400",
   variable: "--font-ru-baskerville",
   adjustFontFallback: "Times New Roman",
+});
+
+/** Only journal names are set in it, so it is fetched when one is on the page. */
+const baskervilleItalic = localFont({
+  src: "./libre-baskerville-latin-400-italic.woff2",
+  weight: "400",
+  style: "italic",
+  variable: "--font-ru-baskerville-italic",
+  adjustFontFallback: "Times New Roman",
+  preload: false,
 });
 
 const manrope = localFont({
@@ -24,4 +32,4 @@ const plex = localFont({
   preload: false,
 });
 
-export const fontVariables = [baskerville.variable, manrope.variable, plex.variable].join(" ");
+export const fontVariables = [baskerville.variable, baskervilleItalic.variable, manrope.variable, plex.variable].join(" ");

@@ -17,10 +17,15 @@ import {
   getPosts,
   getPublishedPapers,
 } from "@/lib/data";
+import JsonLd from "@/components/ui/JsonLd";
+import { SITE_URL } from "@/lib/config";
+import type { Metadata } from "next";
 import { eventStatus } from "@/lib/format";
+import { contact } from "@/lib/site";
 
 // Every number and list on this page comes from the dashboard and is read again each minute.
 export const revalidate = 60;
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function HomePage() {
   const [papers, ongoing, members, courses, achievements, conferences, events, posts] = await Promise.all([
@@ -51,7 +56,19 @@ export default async function HomePage() {
 
   return (
     <>
-      <ServicesNotice />
+      <JsonLd
+        data={{
+          "@type": "ResearchOrganization",
+          name: "Research Ustad",
+          url: SITE_URL,
+          logo: `${SITE_URL}/brand/logo.png`,
+          slogan: "Empowering Minds. Advancing Research. Shaping Tomorrow.",
+          email: contact.email,
+          telephone: contact.whatsapp,
+          address: { "@type": "PostalAddress", addressLocality: "Dhaka", addressCountry: "BD" },
+          sameAs: [contact.facebook, contact.linkedin, contact.youtube],
+        }}
+      />
       <Hero />
       <Introduction
         totals={{
@@ -67,6 +84,7 @@ export default async function HomePage() {
       <Academy courses={courses} />
       <Community achievements={achievements} conferences={conferences} events={openEvents} posts={posts} />
       <Join />
+      <ServicesNotice />
     </>
   );
 }

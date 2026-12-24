@@ -2,7 +2,7 @@
 
 import { FormMessage } from "@/components/ui/FormMessage";
 import { buttonClass } from "@/components/ui/primitives";
-import { API_URL } from "@/lib/config";
+import { sendInquiry } from "@/lib/actions";
 import { academicLevels, services } from "@/lib/services";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 
@@ -17,6 +17,7 @@ const blank = {
   contactNumber: "",
   website: "", // hidden from people; only automated senders fill it in
 };
+const failed = "The inquiry was not sent. Check your connection and try again.";
 const DETAILS_MIN = 20;
 const DETAILS_MAX = 3000;
 
@@ -51,23 +52,9 @@ export default function InquiryForm() {
       return;
     }
     setState({ sending: true });
-    try {
-      const response = await fetch(`${API_URL}/contact/service-inquiry`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
-      });
-      const result = await response.json().catch(() => null);
-      if (response.status === 429) {
-        setState({ message: "You have sent several inquiries in the last hour. Please try again later." });
-        return;
-      }
-      if (!response.ok || !result?.success) throw new Error(String(response.status));
-      setForm(blank);
-      setState({ ok: true, message: "Inquiry sent. Our team will contact you by email." });
-    } catch {
-      setState({ message: "The inquiry was not sent. Try again, or write to info@researchustad.org." });
-    }
+    const result = await sendInquiry(form).catch(() => ({ ok: false, message: failed }));
+    if (result.ok) setForm(blank);
+    setState(result);
   };
 
   const label = "block text-[0.9375rem] font-semibold text-ru-navy";

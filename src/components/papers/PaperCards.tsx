@@ -13,7 +13,7 @@ export default function PaperCards({ papers, className }: { papers: Paper[]; cla
         <li key={paper.id}>
           <Link href={`/paper/${paper.slug}`} className="group flex h-full flex-col bg-white">
             <span className="relative block aspect-[16/8] overflow-hidden bg-ru-navy">
-              <HoverFilm film={films[paper.id]} />
+              <HoverFilm film={films[paper.id]} sizes="400px" />
             </span>
             <span className="flex grow flex-col p-6">
               <span className="font-semibold leading-snug text-ru-navy">

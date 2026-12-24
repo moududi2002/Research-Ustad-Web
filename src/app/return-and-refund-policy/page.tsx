@@ -84,7 +84,7 @@ export default function ReturnAndRefundPolicyPage() {
             registration contact, course name and payment reference.
           </li>
           <li>
-            Research Ustad may verify enrollment, payment and attendance
+            Research Ustad may verify enrolment, payment and attendance
             records before approving the request.
           </li>
         </ul>
@@ -190,7 +190,7 @@ export default function ReturnAndRefundPolicyPage() {
       <section>
         <h2 id="section-7">7. Refund Review and Processing</h2>
         <p>
-          Each refund request will be reviewed against enrollment,
+          Each refund request will be reviewed against enrolment,
           attendance and payment records.
         </p>
         <p>

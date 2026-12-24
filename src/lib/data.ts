@@ -8,7 +8,7 @@
 import "server-only";
 import { cache } from "react";
 import { API_URL } from "./config";
-import { clean, cleanLines, formatFee } from "./format";
+import { clean, cleanLines, cleanNotice, formatFee, personName } from "./format";
 import { safeHtml, textOf } from "./html";
 import { fieldsOf } from "./researchAreas";
 import { paperCode, paperSlug, slugOf } from "./slug";
@@ -141,7 +141,7 @@ const toPaper = (paper: any): Paper => {
     rank: venue && /^Q[1-4]$/.test(rank) ? rank : undefined,
     authors: array(paper.authors)
       .map((author) => ({
-        name: clean(author?.user?.fullName || author?.name),
+        name: personName(author?.user?.fullName || author?.name),
         memberId: author?.user?._id ? String(author.user._id) : undefined,
       }))
       .filter((author) => author.name),
@@ -194,7 +194,7 @@ export const getPaper = cache(async (key: string): Promise<PaperDetail | null> =
 
 const toMember = (member: any): Omit<Member, "slug"> => ({
   id: String(member._id),
-  name: clean(member.fullName),
+  name: personName(member.fullName),
   designation: clean(member.designation) || "Member",
   title: clean(member.shortBio),
   position: clean(member.current?.inst_designation),
@@ -262,19 +262,19 @@ export const getMember = cache(async (key: string): Promise<MemberDetail | null>
 
 /* ── Achievements and conferences ───────────────────────── */
 
-const toNotice = (item: any): Notice => ({
+const toNotice = (item: any): Omit<Notice, "slug"> => ({
   id: String(item._id),
-  title: clean(item.title),
-  description: cleanLines(item.description),
+  title: clean(cleanNotice(item.title)),
+  description: cleanNotice(item.description),
   image: image(item.imageUrl),
 });
 
 export const getAchievements = cache(async (): Promise<Notice[]> =>
-  (await readList("/achievement/public")).map(toNotice)
+  withSlugs((await readList("/achievement/public")).map(toNotice), (item) => item.title)
 );
 
 export const getConferences = cache(async (): Promise<Notice[]> =>
-  (await readList("/international-conference/public")).map(toNotice)
+  withSlugs((await readList("/international-conference/public")).map(toNotice), (item) => item.title)
 );
 
 /* ── Courses ────────────────────────────────────────────── */
@@ -373,7 +373,7 @@ function toPost(post: any): Omit<Post, "slug"> {
   return {
     id: String(post._id),
     title,
-    author: clean(post.author?.fullName),
+    author: personName(post.author?.fullName),
     authorId: post.author?._id ? String(post.author._id) : undefined,
     category: clean(post.category?.name),
     date: post.publishedDate || post.createdAt,

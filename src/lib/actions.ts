@@ -132,3 +132,38 @@ export async function changePassword(_state: FormState, form: FormData): Promise
   jar.delete(ROLE_COOKIE);
   redirect("/login?changed=1");
 }
+
+const values = (input: Record<string, unknown>, keys: string[]) =>
+  Object.fromEntries(keys.map((key) => [key, String(input[key] ?? "").trim().slice(0, 5000)]));
+
+/*
+ * The two public forms are passed on by this server rather than sent to the backend by the
+ * browser, so they work on every address the site runs at without a change to the backend.
+ */
+export async function sendMessage(input: Record<string, string>): Promise<FormState> {
+  // Hidden from people; only automated senders fill it in
+  if (input.website) return { ok: true, message: "Message sent." };
+  const body = values(input, ["name", "email", "subject", "message"]);
+  if (Object.values(body).some((value) => !value)) return { message: "Fill in every field, then send again." };
+  try {
+    if ((await send("/contact", "POST", body)).ok) return { ok: true, message: "Message sent. We'll reply to your email address." };
+  } catch {
+    // Answered below
+  }
+  return { message: "The message was not sent. Try again, or write to info@researchustad.org." };
+}
+
+export async function sendInquiry(input: Record<string, string>): Promise<FormState> {
+  if (input.website) return { ok: true, message: "Inquiry sent." };
+  const body = values(input, ["name", "email", "university", "department", "academicLevel", "service", "details", "contactNumber", "website"]);
+  try {
+    const result = await send("/contact/service-inquiry", "POST", body);
+    if (result.ok) return { ok: true, message: "Inquiry sent. Our team will contact you by email." };
+    if (result.status === 429) {
+      return { message: "We are receiving many inquiries right now. Try again later, or write to info@researchustad.org." };
+    }
+  } catch {
+    // Answered below
+  }
+  return { message: "The inquiry was not sent. Try again, or write to info@researchustad.org." };
+}

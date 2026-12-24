@@ -111,7 +111,7 @@
     letter-spacing: -0.022em;
   }
   .ru-serif-italic {
-    font-family: var(--font-ru-baskerville), "Baskerville Ext", Georgia, serif;
+    font-family: var(--font-ru-baskerville-italic), "Baskerville Ext", Georgia, serif;
     font-style: italic;
   }
   .ru-lead {
@@ -368,7 +368,19 @@
   }
 }
 
+@keyframes ru-nav-progress {
+  from {
+    transform: scaleX(0.08);
+  }
+  to {
+    transform: scaleX(0.92);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .ru-nav-progress {
+    animation: ru-nav-progress 9s cubic-bezier(0.05, 0.75, 0.2, 1) both;
+  }
   .ru-sheet-in {
     animation: ru-sheet-in 0.55s cubic-bezier(0.22, 0.8, 0.24, 1) both;
     animation-delay: var(--delay, 0ms);

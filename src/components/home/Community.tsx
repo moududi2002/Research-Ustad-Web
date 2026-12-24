@@ -1,7 +1,7 @@
 import HeroFilm from "@/components/ui/HeroFilm";
 import { MoreLink, Wrap } from "@/components/ui/primitives";
 import Poster from "@/components/ui/Poster";
-import { formatDate } from "@/lib/format";
+import { formatDate, oneLine } from "@/lib/format";
 import type { EventItem, Notice, Post } from "@/lib/types";
 import Image from "next/image";
 import Link from "next/link";
@@ -29,12 +29,16 @@ export default function Community({
               heading={<h2 className="ru-h2 max-w-[20ch]">Milestones our members have reached.</h2>}
             >
               {achievements.slice(0, 12).map((item) => (
-                <li key={item.id} className="group w-[80%] max-w-[23rem] shrink-0 snap-start sm:w-[21rem]">
-                  <Poster src={item.image} alt="" sizes="370px" className="aspect-square bg-white" />
-                  <p className="mt-5 text-[1.0625rem] font-semibold leading-snug line-clamp-3">{item.title}</p>
-                  {item.description && (
-                    <p className="mt-2 text-[0.9375rem] leading-relaxed text-white/75 line-clamp-3">{item.description}</p>
-                  )}
+                <li key={item.id} className="w-[80%] max-w-[23rem] shrink-0 snap-start sm:w-[21rem]">
+                  <Link href={`/achievements#${item.slug}`} className="group block">
+                    <Poster src={item.image} alt="" sizes="370px" className="aspect-square bg-white" />
+                    <span className="mt-5 text-[1.0625rem] font-semibold leading-snug line-clamp-3">{item.title}</span>
+                    {item.description && (
+                      <span className="mt-2 text-[0.9375rem] leading-relaxed text-white/75 line-clamp-3">
+                        {oneLine(item.description)}
+                      </span>
+                    )}
+                  </Link>
                 </li>
               ))}
             </Rail>
@@ -53,12 +57,16 @@ export default function Community({
               <div id="conferences" className="flex flex-col md:col-span-2 lg:col-span-1">
                 <ul className="grid gap-px bg-ru-line md:grid-cols-2 lg:grid-cols-1">
                   {conferences.slice(0, 2).map((item) => (
-                    <li key={item.id} className="group grid grid-cols-[7.5rem_1fr] gap-5 bg-white pb-5 lg:[&:not(:first-child)]:pt-5">
-                      <Poster src={item.image} alt="" sizes="130px" className="aspect-square [&_img]:p-1.5" />
-                      <div>
-                        <p className="font-semibold leading-snug text-ru-navy line-clamp-4">{item.title}</p>
-                        <p className="mt-1.5 text-[0.875rem] leading-snug text-ru-muted line-clamp-3">{item.description}</p>
-                      </div>
+                    <li key={item.id} className="bg-white pb-5 lg:[&:not(:first-child)]:pt-5">
+                      <Link href={`/international-conferences#${item.slug}`} className="group grid grid-cols-[7.5rem_1fr] gap-5">
+                        <Poster src={item.image} alt="" sizes="130px" className="aspect-square [&_img]:p-1.5" />
+                        <span>
+                          <span className="font-semibold leading-snug text-ru-navy line-clamp-4">{item.title}</span>
+                          <span className="mt-1.5 text-[0.875rem] leading-snug text-ru-muted line-clamp-3">
+                            {oneLine(item.description)}
+                          </span>
+                        </span>
+                      </Link>
                     </li>
                   ))}
                 </ul>
@@ -111,7 +119,7 @@ export default function Community({
                         alt=""
                         fill
                         sizes="(max-width: 768px) 92vw, 420px"
-                        className="object-cover transition-transform duration-700 ease-ru group-hover:scale-[1.025]"
+                        className="object-contain transition-transform duration-700 ease-ru group-hover:scale-[1.025]"
                       />
                     </span>
                   )}

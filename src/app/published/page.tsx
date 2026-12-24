@@ -16,6 +16,7 @@ export default async function PublishedPage() {
   const figures = [
     { value: String(count("journal")), label: "Journal articles" },
     { value: String(count("conference")), label: "Conference papers" },
+    { value: String(count("book chapter")), label: count("book chapter") === 1 ? "Book chapter" : "Book chapters" },
   ].filter((item) => item.value !== "0");
   return (
     <>

@@ -1,11 +1,13 @@
 import MemberPapers from "@/components/people/MemberPapers";
 import PaperStacks from "@/components/ui/PaperStacks";
+import JsonLd from "@/components/ui/JsonLd";
 import Portrait from "@/components/ui/Portrait";
 import HeroFilm from "@/components/ui/HeroFilm";
 import { Breadcrumbs, Wrap } from "@/components/ui/primitives";
 import { cn } from "@/lib/cn";
 import { getMember } from "@/lib/data";
-import { formatDate, plural } from "@/lib/format";
+import { SITE_URL } from "@/lib/config";
+import { formatDate, plural, summary } from "@/lib/format";
 import { roleOf } from "@/lib/people";
 import { ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
@@ -15,13 +17,26 @@ import type { ReactNode } from "react";
 
 type Props = { params: Promise<{ id: string }> };
 
+// Each page is built on its first visit and refreshed at most once a minute
+export const revalidate = 60;
+export const generateStaticParams = async () => [];
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const member = await getMember(id);
   if (!member) return { title: "Member not found" };
   return {
     title: member.name,
-    description: [roleOf(member), member.institution, member.interests.slice(0, 4).join(", ")].filter(Boolean).join(". "),
+    description: summary(
+      [
+        `${member.name}, ${roleOf(member)} at Research Ustad`,
+        member.institution !== "Research Ustad" && member.institution,
+        member.papers.length > 0 && plural(member.papers.length, "paper"),
+        member.interests.length > 0 && `Research interests: ${member.interests.slice(0, 5).join(", ")}`,
+      ]
+        .filter(Boolean)
+        .join(". ")
+    ),
     alternates: { canonical: `/team-members/${member.slug}` },
   };
 }
@@ -50,6 +65,19 @@ export default async function MemberPage({ params }: Props) {
 
   return (
     <>
+      <JsonLd
+        data={{
+          "@type": "Person",
+          name: member.name,
+          url: `${SITE_URL}/team-members/${member.slug}`,
+          image: member.photo,
+          jobTitle: roleOf(member),
+          worksFor: { "@type": "Organization", name: "Research Ustad", url: SITE_URL },
+          affiliation: member.institution ? { "@type": "Organization", name: member.institution } : undefined,
+          sameAs: member.links.map((link) => link.href),
+          knowsAbout: member.interests,
+        }}
+      />
       <header className="ru-dark relative overflow-hidden bg-ru-navy text-white">
         <HeroFilm
           film="people"

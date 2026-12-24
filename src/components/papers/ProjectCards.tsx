@@ -21,7 +21,7 @@ export default function ProjectCards({ papers }: { papers: Paper[] }) {
               className={cn("group flex h-full flex-col bg-ru-mist", wide && "md:grid md:grid-cols-2")}
             >
               <span className={cn("relative block overflow-hidden bg-ru-navy", wide ? "aspect-[16/9] md:aspect-auto md:min-h-[21rem]" : "aspect-[16/8]")}>
-                <HoverFilm film={films[paper.id]} />
+                <HoverFilm film={films[paper.id]} sizes="(min-width: 1024px) 900px, 640px" />
               </span>
               <span className={cn("flex grow flex-col p-6 sm:p-8", wide && "md:justify-center lg:p-12")}>
                 {fields.length > 0 && <span className="text-[0.9375rem] font-semibold text-ru-gold-ink">{fields.slice(0, 2).join(", ")}</span>}

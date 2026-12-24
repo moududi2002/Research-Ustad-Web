@@ -1,16 +1,22 @@
 import { CourseCard } from "@/components/courses/CoursePanels";
 import CheckList from "@/components/ui/CheckList";
+import JsonLd from "@/components/ui/JsonLd";
 import Portrait from "@/components/ui/Portrait";
 import Poster from "@/components/ui/Poster";
 import { buttonClass, FactList, Heading, PageHeader, Wrap } from "@/components/ui/primitives";
 import { courseFacts, isOpen } from "@/lib/courses";
 import { getCourse, getCourses } from "@/lib/data";
-import { plural } from "@/lib/format";
+import { plural, summary } from "@/lib/format";
+import { SITE_URL } from "@/lib/config";
 import { ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 
 type Props = { params: Promise<{ id: string }> };
+
+// Each page is built on its first visit and refreshed at most once a minute
+export const revalidate = 60;
+export const generateStaticParams = async () => [];
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
@@ -18,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!course) return { title: "Course not found" };
   return {
     title: course.title,
-    description: course.description.replace(/\s+/g, " ").slice(0, 180),
+    description: summary(course.description),
     alternates: { canonical: `/course/${course.slug}` },
     openGraph: course.image ? { title: course.title, images: [course.image] } : undefined,
   };
@@ -41,6 +47,17 @@ export default async function CoursePage({ params }: Props) {
 
   return (
     <article>
+      <JsonLd
+        data={{
+          "@type": "Course",
+          name: course.title,
+          description: summary(course.description, 300),
+          url: `${SITE_URL}/course/${course.slug}`,
+          image: course.image,
+          inLanguage: course.language || undefined,
+          provider: { "@type": "Organization", name: "Research Ustad", url: SITE_URL },
+        }}
+      />
       <PageHeader
         film="book"
         size="title"

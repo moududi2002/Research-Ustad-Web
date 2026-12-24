@@ -62,6 +62,8 @@ export interface MemberDetail extends Member {
 
 export interface Notice {
   id: string;
+  /** The title as it stands after the # of a link that opens this notice. */
+  slug: string;
   title: string;
   description: string;
   image?: string;

@@ -88,13 +88,13 @@ export default function PrivacyPolicyPage() {
           </li>
         </ul>
 
-        <h3>2.2 Course and Enrollment Information</h3>
+        <h3>2.2 Course and Enrolment Information</h3>
         <p>
           For course registration and learning activities, we may
           process:
         </p>
         <ul>
-          <li>Course name and enrollment details.</li>
+          <li>Course name and enrolment details.</li>
           <li>Registration and attendance records.</li>
           <li>Learning progress and submitted assignments.</li>
           <li>Course-related communication and feedback.</li>
@@ -139,7 +139,7 @@ export default function PrivacyPolicyPage() {
       <section>
         <h2 id="section-3">3. Device and Network Information</h2>
         <p>
-          For enrollment support and security, we record basic
+          For enrolment support and security, we record basic
           device information, including device type, browser,
           operating system and a masked network address.
         </p>
@@ -148,7 +148,7 @@ export default function PrivacyPolicyPage() {
           unique hardware fingerprint.
         </p>
         <p>
-          This information may be used to help verify enrollment
+          This information may be used to help verify enrolment
           activity, troubleshoot technical issues, protect accounts,
           investigate suspicious access and maintain the reliability
           of our services.
@@ -169,7 +169,7 @@ export default function PrivacyPolicyPage() {
         </p>
         <ul>
           <li>Processing course registrations and applications.</li>
-          <li>Verifying enrollment and payment transactions.</li>
+          <li>Verifying enrolment and payment transactions.</li>
           <li>Providing classes, mentorship and research-related services.</li>
           <li>Managing attendance, assignments and learning progress.</li>
           <li>Communicating schedules, notices and programme updates.</li>
@@ -187,14 +187,14 @@ export default function PrivacyPolicyPage() {
         <h2 id="section-5">5. Consent to Process Submitted Information</h2>
         <p>
           When you submit information through a registration form,
-          application, enrollment process, or other relevant form,
+          application, enrolment process, or other relevant form,
           you may be asked to confirm the following consent:
         </p>
 
         <div>
           <p className="font-semibold leading-8 text-[#0b2f63]">
             I consent to Research Ustad securely processing
-            my submitted information for course enrollment,
+            my submitted information for course enrolment,
             payment verification, learning communications,
             and related administrative purposes.
           </p>
@@ -303,7 +303,7 @@ export default function PrivacyPolicyPage() {
         <p>
           We retain information for as long as reasonably necessary
           to fulfil the purposes for which it was collected, including
-          enrollment administration, payment verification, programme
+          enrolment administration, payment verification, programme
           records, appointment management, security, dispute resolution,
           and legal compliance.
         </p>
@@ -333,7 +333,7 @@ export default function PrivacyPolicyPage() {
             Request deletion or withdrawal of consent where applicable
             and legally permissible.
           </li>
-          <li>Update your contact or enrollment information.</li>
+          <li>Update your contact or enrolment information.</li>
         </ul>
         <p>
           Some information may need to be retained for payment records,

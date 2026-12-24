@@ -1,6 +1,7 @@
 import Poster from "@/components/ui/Poster";
 import { ButtonLink } from "@/components/ui/primitives";
 import { courseFacts, isOpen } from "@/lib/courses";
+import { oneLine } from "@/lib/format";
 import type { Course } from "@/lib/types";
 import Link from "next/link";
 
@@ -25,7 +26,7 @@ export function LeadCourse({ course, heading: Title = "h3" }: { course: Course; 
             {course.title}
           </Link>
         </Title>
-        <p className="mt-4 text-ru-muted line-clamp-4">{course.description}</p>
+        <p className="mt-4 text-ru-muted line-clamp-4">{oneLine(course.description)}</p>
         <dl className="mt-7 grid grid-cols-2 gap-x-8 gap-y-4 border-t border-ru-line pt-5">
           {courseFacts(course).map((fact) => (
             <div key={fact.label}>

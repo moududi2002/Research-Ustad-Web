@@ -119,7 +119,7 @@ export default function PaperBrowser({
                 )}
               >
                 <span aria-hidden className="absolute inset-x-0 top-0 h-[66%]">
-                  <HoverFilm film={area.film} />
+                  <HoverFilm film={area.film} sizes="320px" />
                 </span>
                 <span className="relative font-ru-display text-[1.0625rem] leading-snug">{area.name}</span>
                 <span className={cn("relative mt-1 text-[0.875rem]", active ? "font-semibold text-ru-gold" : "text-white/75")}>

@@ -5,7 +5,16 @@ import { useEffect, useRef, useState } from "react";
 import { isCentred, type Film } from "@/lib/film";
 
 /** A still that plays as a film while the link, button or [data-film-host] around it is pointed at or focused. */
-export default function HoverFilm({ film, className }: { film: Film; className?: string }) {
+export default function HoverFilm({
+  film,
+  sizes = "640px",
+  className,
+}: {
+  film: Film;
+  /** Width the whole picture is drawn at; it is about two and a half times the height of the tile. */
+  sizes?: string;
+  className?: string;
+}) {
   const image = useRef<HTMLImageElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [live, setLive] = useState(false);
@@ -35,7 +44,15 @@ export default function HoverFilm({ film, className }: { film: Film; className?:
   return (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img ref={image} src={`/film/${film}.webp`} alt="" loading="lazy" className={fit} />
+      <img
+        ref={image}
+        src={`/film/${film}.webp`}
+        srcSet={`/film/${film}-640.webp 640w, /film/${film}.webp ${isCentred(film) ? 960 : 1600}w`}
+        sizes={sizes}
+        alt=""
+        loading="lazy"
+        className={fit}
+      />
       {live && (
         <video ref={video} autoPlay muted loop playsInline aria-hidden tabIndex={-1} className={fit}>
           <source src={`/film/${film}.av1.mp4`} type='video/mp4; codecs="av01.0.08M.08"' />

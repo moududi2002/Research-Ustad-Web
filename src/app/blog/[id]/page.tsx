@@ -1,13 +1,19 @@
 import Cover from "@/components/blog/Cover";
 import PostCard from "@/components/blog/PostCard";
+import JsonLd from "@/components/ui/JsonLd";
 import { MoreLink, PageHeader, Wrap } from "@/components/ui/primitives";
 import { getPost, getPosts, memberPath } from "@/lib/data";
-import { formatDate } from "@/lib/format";
+import { SITE_URL } from "@/lib/config";
+import { formatDate, summary } from "@/lib/format";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 
 type Props = { params: Promise<{ id: string }> };
+
+// Each page is built on its first visit and refreshed at most once a minute
+export const revalidate = 60;
+export const generateStaticParams = async () => [];
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
@@ -15,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!post) return { title: "Article not found" };
   return {
     title: post.title,
-    description: post.excerpt,
+    description: summary(post.excerpt),
     alternates: { canonical: `/blog/${post.slug}` },
     openGraph: {
       type: "article",
@@ -38,6 +44,18 @@ export default async function PostPage({ params }: Props) {
 
   return (
     <article>
+      <JsonLd
+        data={{
+          "@type": "BlogPosting",
+          headline: post.title,
+          description: summary(post.excerpt),
+          url: `${SITE_URL}/blog/${post.slug}`,
+          image: post.image,
+          datePublished: post.date,
+          author: post.author ? { "@type": "Person", name: post.author } : undefined,
+          publisher: { "@type": "Organization", name: "Research Ustad", url: SITE_URL },
+        }}
+      />
       <PageHeader
         film="pen"
         size="title"

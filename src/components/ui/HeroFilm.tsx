@@ -36,9 +36,19 @@ export default function HeroFilm({
     if (saving || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const narrow = window.matchMedia(NARROW);
     const choose = () => setSource(tall && narrow.matches ? tall : film);
-    choose();
+    // The still is already there, so the film waits until the page itself has loaded
+    let timer = 0;
+    const begin = () => {
+      timer = window.setTimeout(choose, 200);
+    };
+    if (document.readyState === "complete") begin();
+    else window.addEventListener("load", begin, { once: true });
     narrow.addEventListener("change", choose);
-    return () => narrow.removeEventListener("change", choose);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("load", begin);
+      narrow.removeEventListener("change", choose);
+    };
   }, [film, tall]);
 
   useEffect(() => {
