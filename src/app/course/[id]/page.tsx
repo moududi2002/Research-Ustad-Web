@@ -8,7 +8,7 @@ import { getCourse, getCourses } from "@/lib/data";
 import { plural } from "@/lib/format";
 import { ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: course.title,
     description: course.description.replace(/\s+/g, " ").slice(0, 180),
-    alternates: { canonical: `/course/${id}` },
+    alternates: { canonical: `/course/${course.slug}` },
     openGraph: course.image ? { title: course.title, images: [course.image] } : undefined,
   };
 }
@@ -28,6 +28,8 @@ export default async function CoursePage({ params }: Props) {
   const { id } = await params;
   const course = await getCourse(id);
   if (!course) notFound();
+  // Addresses with the id lead to the one with the title
+  if (course.slug !== id) permanentRedirect(`/course/${course.slug}`);
 
   const open = isOpen(course);
   const others = (await getCourses())

@@ -44,7 +44,7 @@ export default function PostList({ posts }: { posts: Post[] }) {
       )}
       {lead && (
         <article>
-          <Link href={`/blog/${lead.id}`} className="group grid border-t-[3px] border-ru-gold bg-ru-mist lg:grid-cols-12">
+          <Link href={`/blog/${lead.slug}`} className="group grid border-t-[3px] border-ru-gold bg-ru-mist lg:grid-cols-12">
             <Poster
               src={lead.image}
               alt=""

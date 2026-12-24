@@ -201,7 +201,7 @@ export default async function MemberPage({ params }: Props) {
             <ul className="border-t-2 border-ru-navy">
               {member.posts.map((post) => (
                 <li key={post.id} className="border-b border-ru-line">
-                  <Link href={`/blog/${post.id}`} className="group block py-5">
+                  <Link href={`/blog/${post.slug}`} className="group block py-5">
                     <span className="ru-hoverline text-[1.125rem] font-semibold leading-snug text-ru-navy">{post.title}</span>
                     <span className="mt-1 block text-[0.9375rem] text-ru-muted">{formatDate(post.date)}</span>
                   </Link>

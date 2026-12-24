@@ -5,7 +5,7 @@ import { getEvent } from "@/lib/data";
 import { eventStatus, formatDateRange, plural } from "@/lib/format";
 import { ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: event.title,
     description: event.description.replace(/\s+/g, " ").slice(0, 180),
-    alternates: { canonical: `/event/${id}` },
+    alternates: { canonical: `/event/${event.slug}` },
     openGraph: event.image ? { title: event.title, images: [event.image] } : undefined,
   };
 }
@@ -32,6 +32,8 @@ export default async function EventPage({ params }: Props) {
   const { id } = await params;
   const event = await getEvent(id);
   if (!event) notFound();
+  // Addresses with the id lead to the one with the title
+  if (event.slug !== id) permanentRedirect(`/event/${event.slug}`);
   const status = eventStatus(event);
   const seatsLeft = event.capacity - event.registered;
 

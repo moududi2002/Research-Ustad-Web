@@ -27,7 +27,7 @@ export default function Academy({ courses }: { courses: Course[] }) {
           <div className="mt-4 grid gap-4 lg:grid-cols-2">
             {others.map((course) => (
               <article key={course.id} className="group grid bg-ru-mist sm:grid-cols-[13rem_minmax(0,1fr)] lg:grid-cols-[11rem_minmax(0,1fr)] xl:grid-cols-[13rem_minmax(0,1fr)]">
-                <Link href={`/course/${course.id}`} tabIndex={-1} aria-hidden>
+                <Link href={`/course/${course.slug}`} tabIndex={-1} aria-hidden>
                   <Poster
                     src={course.image}
                     alt=""
@@ -37,7 +37,7 @@ export default function Academy({ courses }: { courses: Course[] }) {
                 </Link>
                 <div className="p-6 sm:p-7">
                   <h3 className="ru-h3 text-ru-navy">
-                    <Link href={`/course/${course.id}`} className="ru-hoverline">
+                    <Link href={`/course/${course.slug}`} className="ru-hoverline">
                       {course.title}
                     </Link>
                   </h3>

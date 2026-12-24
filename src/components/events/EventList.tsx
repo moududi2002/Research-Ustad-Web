@@ -56,7 +56,7 @@ export default function EventList({ events, now }: { events: EventItem[]; now: n
           const past = status === "finished";
           return (
             <li key={event.id}>
-              <Link href={`/event/${event.id}`} className="group grid bg-ru-mist lg:grid-cols-12">
+              <Link href={`/event/${event.slug}`} className="group grid bg-ru-mist lg:grid-cols-12">
                 {/* The date reads like a page torn from a calendar */}
                 <span
                   className={cn(

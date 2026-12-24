@@ -2,6 +2,7 @@ import { ChangePasswordForm } from "@/components/auth/AuthForms";
 import { buttonClass, FactList, PageHeader, Wrap } from "@/components/ui/primitives";
 import { logout } from "@/lib/actions";
 import { API_URL } from "@/lib/config";
+import { memberPath } from "@/lib/data";
 import { clean } from "@/lib/format";
 import { readToken, TOKEN_COOKIE } from "@/lib/session";
 import { cookies } from "next/headers";
@@ -42,7 +43,7 @@ export default async function AccountPage() {
             <p className="mt-5 text-ru-muted">Your profile details could not be loaded. Reload the page to try again.</p>
           )}
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link href={`/team-members/${session.id}`} className={buttonClass("outline")}>
+            <Link href={await memberPath(session.id)} className={buttonClass("outline")}>
               View public profile
             </Link>
             <form action={logout}>

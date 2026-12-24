@@ -69,6 +69,8 @@ export interface Notice {
 
 export interface Course {
   id: string;
+  /** The title as it stands in the address of the page. */
+  slug: string;
   title: string;
   description: string;
   image?: string;
@@ -101,6 +103,8 @@ export type EventStatus = "upcoming" | "ongoing" | "finished";
 
 export interface EventItem {
   id: string;
+  /** The title as it stands in the address of the page. */
+  slug: string;
   title: string;
   description: string;
   startDate?: string;
@@ -121,6 +125,8 @@ export interface EventDetail extends EventItem {
 
 export interface Post {
   id: string;
+  /** The title as it stands in the address of the page. */
+  slug: string;
   title: string;
   author: string;
   authorId?: string;

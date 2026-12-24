@@ -5,7 +5,7 @@ import { getPost, getPosts, memberPath } from "@/lib/data";
 import { formatDate } from "@/lib/format";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: post.title,
     description: post.excerpt,
-    alternates: { canonical: `/blog/${id}` },
+    alternates: { canonical: `/blog/${post.slug}` },
     openGraph: {
       type: "article",
       title: post.title,
@@ -31,6 +31,8 @@ export default async function PostPage({ params }: Props) {
   const { id } = await params;
   const post = await getPost(id);
   if (!post) notFound();
+  // Addresses with the id lead to the one with the title
+  if (post.slug !== id) permanentRedirect(`/blog/${post.slug}`);
   const minutes = Math.max(1, Math.round(post.html.replace(/<[^>]+>/g, " ").trim().split(/\s+/).length / 220));
   const others = (await getPosts()).filter((other) => other.id !== post.id).slice(0, 3);
 

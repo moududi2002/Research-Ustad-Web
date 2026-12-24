@@ -61,7 +61,6 @@ async function readOne(path: string): Promise<any | null> {
   throw new Error(`${path} answered ${response.status}`);
 }
 
-const validId = (id: string) => /^[\w-]{1,64}$/.test(id);
 const array = (value: any): any[] => (Array.isArray(value) ? value : []);
 const strings = (value: any): string[] => array(value).map(clean).filter(Boolean);
 const webLink = (value: unknown): string | undefined => {
@@ -74,6 +73,38 @@ const image = (value: unknown): string | undefined => {
   const link = webLink(value);
   return link?.replace(/^http:\/\/(api\.researchustad\.org)/i, "https://$1");
 };
+
+/* ── Addresses ──────────────────────────────────────────── */
+
+/**
+ * The name or title of a record is its address: /team-members/abul-ala-moududi,
+ * /course/research-foundation-course-2026. If two records share one, the older keeps it
+ * and the next gets "-2". Ids start with their time of creation.
+ */
+function withSlugs<T extends { id: string }>(records: T[], nameOf: (record: T) => string): (T & { slug: string })[] {
+  const slugs = new Map<string, string>();
+  const taken = new Set<string>();
+  for (const record of [...records].sort((a, b) => (a.id < b.id ? -1 : 1))) {
+    const base = slugOf(nameOf(record)) || record.id;
+    let slug = base;
+    for (let count = 2; taken.has(slug); count++) slug = `${base}-${count}`;
+    taken.add(slug);
+    slugs.set(record.id, slug);
+  }
+  return records.map((record) => ({ ...record, slug: slugs.get(record.id)! }));
+}
+
+/** Finds a record by its address or, for links made before names were used, by its id. */
+async function locate(key: string, records: { id: string; slug: string }[], path: string) {
+  const wanted = key.toLowerCase();
+  const isId = /^[0-9a-f]{24}$/.test(wanted);
+  const listed = records.find((record) => (isId ? record.id : record.slug) === wanted);
+  if (listed) return { id: listed.id, slug: listed.slug };
+  if (isId) return { id: wanted, slug: wanted };
+  // An empty list can also mean that the API is down; that is an outage, not a missing page
+  if (records.length === 0 && !(await request(path)).ok) throw new Error(`${path} could not be loaded`);
+  return null;
+}
 
 /* ── Papers ─────────────────────────────────────────────── */
 
@@ -161,9 +192,8 @@ export const getPaper = cache(async (key: string): Promise<PaperDetail | null> =
 
 /* ── People ─────────────────────────────────────────────── */
 
-const toMember = (member: any): Member => ({
+const toMember = (member: any): Omit<Member, "slug"> => ({
   id: String(member._id),
-  slug: String(member._id),
   name: clean(member.fullName),
   designation: clean(member.designation) || "Member",
   title: clean(member.shortBio),
@@ -177,25 +207,8 @@ const toMember = (member: any): Member => ({
 });
 
 export const getMembers = cache(async (): Promise<Member[]> =>
-  withSlugs((await readList("/users/research-members")).map(toMember).filter((member) => member.name))
+  withSlugs((await readList("/users/research-members")).map(toMember).filter((member) => member.name), (member) => member.name)
 );
-
-/**
- * The name is the member's address: /team-members/abul-ala-moududi. If two members share a name,
- * the one who joined first keeps it and the next gets "-2". Ids start with their time of creation.
- */
-function withSlugs(members: Member[]): Member[] {
-  const slugs = new Map<string, string>();
-  const taken = new Set<string>();
-  for (const { id, name } of [...members].sort((a, b) => (a.id < b.id ? -1 : 1))) {
-    const base = slugOf(name) || id;
-    let slug = base;
-    for (let count = 2; taken.has(slug); count++) slug = `${base}-${count}`;
-    taken.add(slug);
-    slugs.set(id, slug);
-  }
-  return members.map((member) => ({ ...member, slug: slugs.get(member.id)! }));
-}
 
 /** Address of a member known only by id, as in the author list of a paper. */
 export async function memberPath(id: string) {
@@ -211,15 +224,11 @@ const socialLabels: Record<string, string> = {
   portfolio: "Personal website",
 };
 
-/** Takes the name from the address or, for links made before names were used, the id. */
 export const getMember = cache(async (key: string): Promise<MemberDetail | null> => {
-  const members = await getMembers();
-  const byId = /^[0-9a-f]{24}$/i.test(key);
-  const listed = members.find((item) => (byId ? item.id : item.slug) === key.toLowerCase());
-  // Without the list a name cannot be looked up: that is an outage, not a missing member
-  if (!byId && members.length === 0) throw new Error("The member list could not be loaded");
-  const id = listed?.id ?? (byId ? key : null);
-  if (!id) return null;
+  const found = await locate(key, await getMembers(), "/users/research-members");
+  if (!found) return null;
+  const { id, slug } = found;
+  const posts = await getPosts();
   const member = await readOne(`/users/research-members/${id}`);
   if (!member?._id) return null;
   const study = member.CurrentInstitutionAcademic ?? {};
@@ -230,7 +239,7 @@ export const getMember = cache(async (key: string): Promise<MemberDetail | null>
     .sort(byYear);
   return {
     ...toMember(member),
-    slug: listed?.slug ?? id,
+    slug,
     paperCount: papers.length,
     about: cleanLines(member.aboutYourSelf),
     email: clean(member.email),
@@ -246,7 +255,8 @@ export const getMember = cache(async (key: string): Promise<MemberDetail | null>
     papers,
     posts: array(member.blogs)
       .filter((post) => post && typeof post === "object")
-      .map(toPost),
+      .map(toPost)
+      .map((post) => ({ ...post, slug: posts.find((item) => item.id === post.id)?.slug ?? post.id })),
   };
 });
 
@@ -269,7 +279,7 @@ export const getConferences = cache(async (): Promise<Notice[]> =>
 
 /* ── Courses ────────────────────────────────────────────── */
 
-const toCourse = (course: any): Course => ({
+const toCourse = (course: any): Omit<Course, "slug"> => ({
   id: String(course._id),
   title: clean(course.title),
   description: cleanLines(course.description),
@@ -285,15 +295,19 @@ const toCourse = (course: any): Course => ({
   certificate: Boolean(course.certificate),
 });
 
-export const getCourses = cache(async (): Promise<Course[]> => (await readList("/course")).map(toCourse));
+export const getCourses = cache(async (): Promise<Course[]> =>
+  withSlugs((await readList("/course")).map(toCourse), (course) => course.title)
+);
 
-export const getCourse = cache(async (id: string): Promise<CourseDetail | null> => {
-  if (!validId(id)) return null;
-  const course = await readOne(`/course/${id}`);
+export const getCourse = cache(async (key: string): Promise<CourseDetail | null> => {
+  const found = await locate(key, await getCourses(), "/course");
+  if (!found) return null;
+  const course = await readOne(`/course/${found.id}`);
   if (!course?._id) return null;
   const meaningful = (items: string[]) => items.filter((item) => !/^n\/?a$/i.test(item));
   return {
     ...toCourse(course),
+    slug: found.slug,
     curriculum: safeHtml(course.curriculum),
     outcomes: meaningful(strings(course.whatYouWillLearn)),
     requirements: meaningful(strings(course.requirements)),
@@ -316,7 +330,7 @@ export const getCourse = cache(async (id: string): Promise<CourseDetail | null> 
 
 /* ── Events ─────────────────────────────────────────────── */
 
-const toEvent = (event: any): EventItem => ({
+const toEvent = (event: any): Omit<EventItem, "slug"> => ({
   id: String(event._id),
   title: clean(event.title),
   description: cleanLines(event.description),
@@ -327,14 +341,18 @@ const toEvent = (event: any): EventItem => ({
   fee: formatFee(event.registrationFee),
 });
 
-export const getEvents = cache(async (): Promise<EventItem[]> => (await readList("/event")).map(toEvent));
+export const getEvents = cache(async (): Promise<EventItem[]> =>
+  withSlugs((await readList("/event")).map(toEvent), (event) => event.title)
+);
 
-export const getEvent = cache(async (id: string): Promise<EventDetail | null> => {
-  if (!validId(id)) return null;
-  const event = await readOne(`/event/${id}`);
+export const getEvent = cache(async (key: string): Promise<EventDetail | null> => {
+  const found = await locate(key, await getEvents(), "/event");
+  if (!found) return null;
+  const event = await readOne(`/event/${found.id}`);
   if (!event?._id) return null;
   return {
     ...toEvent(event),
+    slug: found.slug,
     agenda: safeHtml(event.agenda),
     minutes: Number(event.eventDuration) || 0,
     registered: Number(event.registered) || 0,
@@ -348,7 +366,7 @@ export const getEvent = cache(async (id: string): Promise<EventDetail | null> =>
 
 /* ── Blog ───────────────────────────────────────────────── */
 
-function toPost(post: any): Post {
+function toPost(post: any): Omit<Post, "slug"> {
   const title = clean(post.title);
   let text = textOf(post.content);
   if (title && text.startsWith(title)) text = text.slice(title.length).trim();
@@ -367,15 +385,16 @@ function toPost(post: any): Post {
 const isApproved = (post: any) => !post.status || post.status === "approved";
 
 export const getPosts = cache(async (): Promise<Post[]> =>
-  (await readList("/blog", (data) => (Array.isArray(data) ? data : data?.blogs)))
-    .filter(isApproved)
-    .map(toPost)
-    .sort((a, b) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime())
+  withSlugs(
+    (await readList("/blog", (data) => (Array.isArray(data) ? data : data?.blogs))).filter(isApproved).map(toPost),
+    (post) => post.title
+  ).sort((a, b) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime())
 );
 
-export const getPost = cache(async (id: string): Promise<PostDetail | null> => {
-  if (!validId(id)) return null;
-  const data = await readOne(`/blog/${id}`);
+export const getPost = cache(async (key: string): Promise<PostDetail | null> => {
+  const found = await locate(key, await getPosts(), "/blog");
+  if (!found) return null;
+  const data = await readOne(`/blog/${found.id}`);
   const post = data?.blog ?? data;
   if (!post?._id || !isApproved(post)) return null;
   const summary = toPost(post);
@@ -383,5 +402,5 @@ export const getPost = cache(async (id: string): Promise<PostDetail | null> => {
   const html = safeHtml(post.content).replace(/^\s*<(p|h[1-6])>(.*?)<\/\1>/s, (first, _tag, inner) =>
     textOf(inner) === summary.title ? "" : first
   );
-  return { ...summary, html };
+  return { ...summary, slug: found.slug, html };
 });

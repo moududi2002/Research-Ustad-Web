@@ -82,7 +82,7 @@ export default function Community({
                 <ul className="mt-2 divide-y divide-ru-line">
                   {events.slice(0, 3).map((event) => (
                     <li key={event.id}>
-                      <Link href={`/event/${event.id}`} className="group block py-3.5">
+                      <Link href={`/event/${event.slug}`} className="group block py-3.5">
                         <span className="block text-[0.9375rem] text-ru-gold-ink">
                           {[formatDate(event.startDate), event.location].filter(Boolean).join(", ")}
                         </span>
@@ -103,7 +103,7 @@ export default function Community({
 
             {post && (
               <div className="flex flex-col">
-                <Link href={`/blog/${post.id}`} className="group block">
+                <Link href={`/blog/${post.slug}`} className="group block">
                   {post.image && (
                     <span className="relative mb-5 block aspect-[16/10] overflow-hidden bg-[#dbe6f3]">
                       <Image

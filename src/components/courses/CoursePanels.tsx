@@ -8,7 +8,7 @@ import Link from "next/link";
 export function LeadCourse({ course, heading: Title = "h3" }: { course: Course; heading?: "h2" | "h3" }) {
   return (
     <article className="group grid border-t-[3px] border-ru-gold bg-ru-mist lg:grid-cols-12">
-      <Link href={`/course/${course.id}`} className="block lg:col-span-7" tabIndex={-1} aria-hidden>
+      <Link href={`/course/${course.slug}`} className="block lg:col-span-7" tabIndex={-1} aria-hidden>
         <Poster
           src={course.image}
           alt=""
@@ -21,7 +21,7 @@ export function LeadCourse({ course, heading: Title = "h3" }: { course: Course; 
           {isOpen(course) ? "Enrolment open" : "Enrolment closed"}
         </p>
         <Title className="font-ru-display text-[clamp(1.5rem,1.2rem+1.2vw,2.1rem)] leading-tight tracking-[-0.02em] text-ru-navy">
-          <Link href={`/course/${course.id}`} className="ru-hoverline">
+          <Link href={`/course/${course.slug}`} className="ru-hoverline">
             {course.title}
           </Link>
         </Title>
@@ -34,7 +34,7 @@ export function LeadCourse({ course, heading: Title = "h3" }: { course: Course; 
             </div>
           ))}
         </dl>
-        <ButtonLink href={`/course/${course.id}`} className="mt-8">
+        <ButtonLink href={`/course/${course.slug}`} className="mt-8">
           See course details
         </ButtonLink>
       </div>
@@ -46,7 +46,7 @@ export function LeadCourse({ course, heading: Title = "h3" }: { course: Course; 
 export function CourseCard({ course, heading: Title = "h3" }: { course: Course; heading?: "h2" | "h3" }) {
   return (
     <article className="group flex h-full flex-col bg-ru-mist">
-      <Link href={`/course/${course.id}`} tabIndex={-1} aria-hidden className="block">
+      <Link href={`/course/${course.slug}`} tabIndex={-1} aria-hidden className="block">
         <Poster
           src={course.image}
           alt=""
@@ -59,7 +59,7 @@ export function CourseCard({ course, heading: Title = "h3" }: { course: Course; 
           {isOpen(course) ? "Enrolment open" : "Enrolment closed"}
         </p>
         <Title className="mt-2 font-ru-display text-[clamp(1.25rem,1.1rem+0.6vw,1.6rem)] leading-snug tracking-[-0.015em] text-ru-navy">
-          <Link href={`/course/${course.id}`} className="ru-hoverline">
+          <Link href={`/course/${course.slug}`} className="ru-hoverline">
             {course.title}
           </Link>
         </Title>

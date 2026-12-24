@@ -5,7 +5,7 @@ import Link from "next/link";
 
 export default function PostCard({ post }: { post: Post }) {
   return (
-    <Link href={`/blog/${post.id}`} className="group flex h-full flex-col bg-ru-mist">
+    <Link href={`/blog/${post.slug}`} className="group flex h-full flex-col bg-ru-mist">
       <Poster
         src={post.image}
         alt=""
