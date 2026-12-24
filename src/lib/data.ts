@@ -11,6 +11,7 @@ import { API_URL } from "./config";
 import { clean, cleanLines, formatFee } from "./format";
 import { safeHtml, textOf } from "./html";
 import { fieldsOf } from "./researchAreas";
+import { slugOf } from "./slug";
 import type {
   Course,
   CourseDetail,
@@ -152,6 +153,7 @@ export const getPaper = cache(async (id: string): Promise<PaperDetail | null> =>
 
 const toMember = (member: any): Member => ({
   id: String(member._id),
+  slug: String(member._id),
   name: clean(member.fullName),
   designation: clean(member.designation) || "Member",
   title: clean(member.shortBio),
@@ -165,8 +167,31 @@ const toMember = (member: any): Member => ({
 });
 
 export const getMembers = cache(async (): Promise<Member[]> =>
-  (await readList("/users/research-members")).map(toMember).filter((member) => member.name)
+  withSlugs((await readList("/users/research-members")).map(toMember).filter((member) => member.name))
 );
+
+/**
+ * The name is the member's address: /team-members/abul-ala-moududi. If two members share a name,
+ * the one who joined first keeps it and the next gets "-2". Ids start with their time of creation.
+ */
+function withSlugs(members: Member[]): Member[] {
+  const slugs = new Map<string, string>();
+  const taken = new Set<string>();
+  for (const { id, name } of [...members].sort((a, b) => (a.id < b.id ? -1 : 1))) {
+    const base = slugOf(name) || id;
+    let slug = base;
+    for (let count = 2; taken.has(slug); count++) slug = `${base}-${count}`;
+    taken.add(slug);
+    slugs.set(id, slug);
+  }
+  return members.map((member) => ({ ...member, slug: slugs.get(member.id)! }));
+}
+
+/** Address of a member known only by id, as in the author list of a paper. */
+export async function memberPath(id: string) {
+  const member = (await getMembers()).find((item) => item.id === id);
+  return `/team-members/${member?.slug ?? id}`;
+}
 
 const socialLabels: Record<string, string> = {
   google_scholar: "Google Scholar",
@@ -176,8 +201,15 @@ const socialLabels: Record<string, string> = {
   portfolio: "Personal website",
 };
 
-export const getMember = cache(async (id: string): Promise<MemberDetail | null> => {
-  if (!validId(id)) return null;
+/** Takes the name from the address or, for links made before names were used, the id. */
+export const getMember = cache(async (key: string): Promise<MemberDetail | null> => {
+  const members = await getMembers();
+  const byId = /^[0-9a-f]{24}$/i.test(key);
+  const listed = members.find((item) => (byId ? item.id : item.slug) === key.toLowerCase());
+  // Without the list a name cannot be looked up: that is an outage, not a missing member
+  if (!byId && members.length === 0) throw new Error("The member list could not be loaded");
+  const id = listed?.id ?? (byId ? key : null);
+  if (!id) return null;
   const member = await readOne(`/users/research-members/${id}`);
   if (!member?._id) return null;
   const study = member.CurrentInstitutionAcademic ?? {};
@@ -188,6 +220,7 @@ export const getMember = cache(async (id: string): Promise<MemberDetail | null> 
     .sort(byYear);
   return {
     ...toMember(member),
+    slug: listed?.slug ?? id,
     paperCount: papers.length,
     about: cleanLines(member.aboutYourSelf),
     email: clean(member.email),

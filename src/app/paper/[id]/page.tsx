@@ -3,7 +3,7 @@ import PaperCards from "@/components/papers/PaperCards";
 import { buttonClass, FactList, PageHeader, Wrap } from "@/components/ui/primitives";
 import { apa, bibtex } from "@/lib/citation";
 import { SITE_URL } from "@/lib/config";
-import { getAllPapers, getPaper } from "@/lib/data";
+import { getAllPapers, getPaper, memberPath } from "@/lib/data";
 import { filmOf } from "@/lib/fieldFilm";
 import { paperTypeName } from "@/lib/format";
 import { researchAreas } from "@/lib/researchAreas";
@@ -42,6 +42,7 @@ export default async function PaperPage({ params }: Props) {
   if (!paper) notFound();
 
   const published = paper.status === "published";
+  const authorPaths = await Promise.all(paper.authors.map((author) => (author.memberId ? memberPath(author.memberId) : "")));
   const related = (await getAllPapers())
     .filter((other) => other.id !== paper.id)
     .map((other) => ({ other, shared: other.fields.filter((field) => paper.fields.includes(field)).length }))
@@ -80,7 +81,7 @@ export default async function PaperPage({ params }: Props) {
             {paper.authors.map((author, index) => (
               <Fragment key={`${author.name}-${index}`}>
                 {author.memberId ? (
-                  <Link href={`/team-members/${author.memberId}`} className="ru-link font-semibold text-white">
+                  <Link href={authorPaths[index]} className="ru-link font-semibold text-white">
                     {author.name}
                   </Link>
                 ) : (

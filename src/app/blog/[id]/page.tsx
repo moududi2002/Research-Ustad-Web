@@ -1,7 +1,7 @@
 import Cover from "@/components/blog/Cover";
 import PostCard from "@/components/blog/PostCard";
 import { MoreLink, PageHeader, Wrap } from "@/components/ui/primitives";
-import { getPost, getPosts } from "@/lib/data";
+import { getPost, getPosts, memberPath } from "@/lib/data";
 import { formatDate } from "@/lib/format";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -45,7 +45,7 @@ export default async function PostPage({ params }: Props) {
       >
         <p className="mt-6 text-white/85">
           {post.authorId ? (
-            <Link href={`/team-members/${post.authorId}`} className="ru-link font-semibold text-white">
+            <Link href={await memberPath(post.authorId)} className="ru-link font-semibold text-white">
               {post.author}
             </Link>
           ) : (

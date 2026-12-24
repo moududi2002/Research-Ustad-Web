@@ -1,3 +1,4 @@
+import LeaderMessage from "@/components/about/LeaderMessage";
 import Numbers from "@/components/about/Numbers";
 import CheckList from "@/components/ui/CheckList";
 import HeroFilm from "@/components/ui/HeroFilm";
@@ -11,9 +12,7 @@ import {
   getPublishedPapers,
 } from "@/lib/data";
 import { officersOf } from "@/lib/people";
-import type { Member } from "@/lib/types";
 import type { Metadata } from "next";
-import Link from "next/link";
 
 export const revalidate = 60;
 export const metadata: Metadata = {
@@ -73,46 +72,6 @@ const cooMessage = [
   "Our operational approach focuses on building a collaborative learning environment where researchers can develop practical skills, receive constructive mentorship and understand the standards of responsible academic work.",
   "I believe that meaningful progress comes from consistency, transparency, teamwork and a genuine commitment to learning. We will continue working to make Research Ustad a dependable platform for the next generation of researchers.",
 ];
-
-/** A message set as text: the opening line large, the rest beneath it. */
-function Message({
-  heading,
-  name,
-  role,
-  member,
-  paragraphs,
-}: {
-  heading: string;
-  name: string;
-  role: string;
-  member?: Member;
-  paragraphs: string[];
-}) {
-  const [opening, ...rest] = paragraphs;
-  return (
-    <article className="flex flex-col border-t-[3px] border-ru-gold bg-white p-7 sm:p-10 lg:p-12">
-      <h3 className="font-semibold text-ru-gold-ink">{heading}</h3>
-      <p className="mt-5 font-ru-display text-[clamp(1.25rem,1.1rem+0.6vw,1.55rem)] leading-[1.5] tracking-[-0.015em] text-ru-navy">
-        {opening}
-      </p>
-      <div className="mt-6 space-y-4">
-        {rest.map((text) => (
-          <p key={text.slice(0, 24)}>{text}</p>
-        ))}
-      </div>
-      <p className="mt-auto pt-8 font-semibold text-ru-navy">
-        {member ? (
-          <Link href={`/team-members/${member.id}`} className="ru-link">
-            {name}
-          </Link>
-        ) : (
-          name
-        )}
-      </p>
-      <p className="text-ru-muted">{role}</p>
-    </article>
-  );
-}
 
 export default async function AboutPage() {
   const [members, papers, ongoing, achievements, conferences, courses] = await Promise.all([
@@ -250,19 +209,24 @@ export default async function AboutPage() {
       <section className="bg-ru-mist py-20 lg:py-28">
         <Wrap>
           <h2 className="ru-h2 text-ru-navy">In their own words</h2>
-          <div className="mt-10 grid gap-5 lg:mt-14 lg:grid-cols-2">
-            <Message
+          <div className="mt-10 space-y-8 lg:mt-14 lg:space-y-12">
+            <LeaderMessage
               heading="A message from our founder"
               name={founder?.name ?? "Anichur Rahman"}
               role="Founder & Chief Executive Officer"
               member={founder}
+              film="bulb"
+              filmClassName="object-[85%_50%]"
               paragraphs={founderMessage}
             />
-            <Message
+            <LeaderMessage
+              mirrored
               heading="A message from our COO"
-              name={coo?.name ?? "Md. Abul Ala Moududi"}
+              name={coo?.name ?? "Abul Ala Moududi"}
               role="Chief Operating Officer"
               member={coo}
+              film="gears"
+              filmClassName="inset-x-[-16%] object-contain"
               paragraphs={cooMessage}
             />
           </div>

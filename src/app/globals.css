@@ -297,6 +297,40 @@
     font-size: 0.9rem;
   }
 
+  /* Words that brighten in reading order; --read is how far the reader has come */
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .ru-read-along {
+      color: transparent;
+      background-image: linear-gradient(
+        90deg,
+        #ffffff calc(var(--read, 106%) - 6%),
+        #86a5cd var(--read, 106%)
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+  }
+  .ru-read-along::selection {
+    color: #071f44;
+    background: #d9a441;
+  }
+
+  /* A film beside text: it fades out at both sides */
+  .ru-film-side {
+    mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  }
+
+  /* Sheets of paper that cover a portrait and fly off */
+  .ru-cover-sheet {
+    transition:
+      transform 0.95s cubic-bezier(0.5, 0, 0.2, 1) var(--wait, 0ms),
+      opacity 0.35s linear calc(var(--wait, 0ms) + 0.55s);
+  }
+  .ru-cover-sheet-off {
+    opacity: 0;
+    transform: translate3d(35%, -140%, 90px) rotate3d(1, 0.6, 0.25, 165deg);
+  }
+
   /* Paper stacks (Fig. 1) */
   .ru-sheet {
     display: block;

@@ -10,7 +10,7 @@ import { roleOf } from "@/lib/people";
 import { ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import type { ReactNode } from "react";
 
 type Props = { params: Promise<{ id: string }> };
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: member.name,
     description: [roleOf(member), member.institution, member.interests.slice(0, 4).join(", ")].filter(Boolean).join(". "),
-    alternates: { canonical: `/team-members/${id}` },
+    alternates: { canonical: `/team-members/${member.slug}` },
   };
 }
 
@@ -39,6 +39,8 @@ export default async function MemberPage({ params }: Props) {
   const { id } = await params;
   const member = await getMember(id);
   if (!member) notFound();
+  // Addresses with the id, and any other spelling of the name, lead to the one address
+  if (member.slug !== id) permanentRedirect(`/team-members/${member.slug}`);
 
   const published = member.papers.filter((paper) => paper.status === "published");
   const ongoing = member.papers.filter((paper) => paper.status !== "published");

@@ -33,6 +33,8 @@ export interface PaperDetail extends Paper {
 
 export interface Member {
   id: string;
+  /** The name as it stands in the address of the profile. */
+  slug: string;
   name: string;
   designation: string;
   title: string;

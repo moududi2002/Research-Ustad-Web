@@ -61,7 +61,7 @@ export default function HeroFilm({
   return (
     <>
       <div ref={box} aria-hidden className={cn("pointer-events-none absolute overflow-hidden", className)}>
-        <picture>
+        <picture className="contents [object-fit:inherit] [object-position:inherit]">
           {tall && <source media={NARROW} srcSet={`/film/${tall}.webp`} />}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
